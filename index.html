@@ -1543,7 +1543,7 @@ async function runCaseAi(text) {
   if (!text.trim() || !aiUsable() || AI.caseBusy) return;
   AI.caseBusy = true; AI.caseRes = { text: "", err: "", input: text }; if (view === "plan") render();
   try { AI.caseRes.text = await aiOnce(caseAiPrompt(), "My entry: " + text.slice(0, 4000)); }
-  catch (e) { AI.caseRes.err = (ERR_COPY[e?.code] || "Couldn't reach the AI. Try again.") + (e?.detail ? " (" + String(e.detail).slice(0, 160) + ")" : ""); }
+  catch (e) { AI.caseRes.err = (ERR_COPY[e?.code] || "Couldn't reach the AI. Try again.") + errNote(e); }
   finally { AI.caseBusy = false; if (view === "plan") render(); }
 }
 function caseAiCard() {
@@ -2338,6 +2338,8 @@ function saveAiSettings() {
   try { localStorage.setItem("wholewell-ai", JSON.stringify(S)); } catch (e) {}
   toast("AI settings saved"); render();
 }
+// Short, human error detail only: never show raw server JSON to people.
+function errNote(e) { const m = String(e?.message || e?.detail || "").replace(/^\d{3}\s*/, "").trim(); return m && m.length <= 90 && !/[{}<>\[\]"]/.test(m) ? " (" + m + ")" : ""; }
 async function chatCompletion(messages, signal) {
   const S = AI.settings;
   if (S.kind === "server") {
@@ -2384,7 +2386,7 @@ async function ask(q) {
   } catch (e) {
     if (e?.code === "cancelled") AI.turns.push({ role: "assistant", content: e.text || "Stopped.", note: "Stopped." });
     else if (e?.code === "refused") AI.turns.push({ role: "assistant", content: "", html: `<p>${esc(ERR_COPY.refused)}</p>` });
-    else AI.turns.push({ role: "assistant", content: e?.text || "", html: e?.text ? "" : `<p>${esc((ERR_COPY[e?.code] || "Something went wrong reaching the AI. Try again.") + ((e?.code === "http" || e?.code === "server_err") && e.message ? " (" + e.message + ")" : ""))}</p>`, note: e?.text ? (ERR_COPY[e?.code] || "The answer was interrupted.") : "" });
+    else AI.turns.push({ role: "assistant", content: e?.text || "", html: e?.text ? "" : `<p>${esc((ERR_COPY[e?.code] || "Something went wrong reaching the AI. Try again.") + ((e?.code === "http" || e?.code === "server_err") ? errNote(e) : ""))}</p>`, note: e?.text ? (ERR_COPY[e?.code] || "The answer was interrupted.") : "" });
     if (e?.code === "not_granted" || e?.code === "sampling_disabled") { AI.sample = null; AI.unavailable = ERR_COPY[e.code]; }
   } finally {
     AI.busy = false; AI.ctl = null; AI.status = "";

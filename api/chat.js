@@ -67,7 +67,9 @@ export default async function handler(req, res) {
 // NVIDIA API catalog (OpenAI-compatible, free developer credits). Used only when no Claude key is set.
 // NVIDIA retires models often, so pick from the live catalog instead of hard-coding one.
 const NV_BASE = "https://integrate.api.nvidia.com/v1";
-const NV_PREFER = [/llama-4-maverick/i, /llama-4-scout/i, /nemotron.*super/i, /llama-3\.\d+-nemotron.*70b/i, /llama-3\.\d+-70b-instruct/i, /qwen.*(72b|235b|instruct)/i, /mistral.*(large|medium|small).*instruct/i, /gpt-oss-120b/i, /instruct/i];
+// Prefer plain instruct models: reasoning models can spend the whole token budget thinking and return no answer.
+const NV_PREFER = [/llama-4-maverick/i, /llama-4-scout/i, /mistral.*(large|medium|small).*instruct/i, /llama-3\.\d+-70b-instruct/i, /qwen2\.5.*(72b|instruct)/i, /llama-3\.\d+-nemotron.*70b/i, /nemotron.*super/i, /qwen/i, /gpt-oss-120b/i, /instruct/i];
+const REASONING = /nemotron|qwen3|gpt-oss|deepseek-r1|qwq|magistral|think|reason/i;
 let nvCatalog = null, nvCatalogAt = 0;
 async function nvModels() {
   if (nvCatalog && Date.now() - nvCatalogAt < 6 * 3600e3) return nvCatalog;
@@ -86,20 +88,27 @@ async function nvidia(system, messages, res) {
   const tried = new Set();
   const queue = [process.env.NVIDIA_MODEL].filter(Boolean);
   if (!queue.length) queue.push(...(await nvModels()));
-  for (let i = 0; i < queue.length && tried.size < 4; i++) {
+  const deadline = Date.now() + 52000; // stay inside Vercel's 60 s limit
+  for (let i = 0; i < queue.length && tried.size < 4 && deadline - Date.now() > 5000; i++) {
     const model = queue[i]; if (tried.has(model)) continue; tried.add(model);
     try {
       const r = await fetch(NV_BASE + "/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: "Bearer " + process.env.NVIDIA_API_KEY },
-        body: JSON.stringify({ model, messages: [{ role: "system", content: system }, ...messages], temperature: 0.3, max_tokens: 1024, stream: false }),
-        signal: AbortSignal.timeout(45000),
+        body: JSON.stringify({ model, messages: [{ role: "system", content: (REASONING.test(model) ? "detailed thinking off\n/no_think\n" : "") + system }, ...messages], temperature: 0.3, max_tokens: REASONING.test(model) ? 6000 : 2048, stream: false }),
+        signal: AbortSignal.timeout(Math.min(45000, deadline - Date.now())),
       });
       const raw = await r.text();
       let j = null; try { j = JSON.parse(raw); } catch {}
-      const text = String(j?.choices?.[0]?.message?.content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+      const text = String(j?.choices?.[0]?.message?.content || "").replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trim();
       if (r.ok && text) return res.status(200).json({ text, model: j.model || model });
-      last = { status: r.status, detail: String(j?.detail || j?.error?.message || j?.message || raw).slice(0, 200) };
+      if (r.ok) { // answered with reasoning only (or nothing): try the next model
+        last = { status: 200, detail: "The model returned no answer." };
+        console.error("nvidia empty", model, j?.choices?.[0]?.finish_reason);
+        if (i === queue.length - 1) for (const m of await nvModels()) if (!tried.has(m)) queue.push(m);
+        continue;
+      }
+      last = { status: r.status, detail: String(j?.detail || j?.error?.message || j?.message || "").slice(0, 200) || "Upstream error." };
       console.error("nvidia", model, r.status, last.detail);
       if (r.status === 429) return res.status(429).json({ error: "rate_limited" });
       if (r.status === 401 || r.status === 403) return res.status(503).json({ error: "not_configured", detail: last.detail });
