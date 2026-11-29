@@ -1530,8 +1530,8 @@ async function chatCompletion(messages, signal) {
     try { r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ system, messages: rest }), signal }); }
     catch (e) { if (e?.name === "AbortError") throw { code: "cancelled" }; throw { code: "network" }; }
     const j = await r.json().catch(() => ({}));
-    if (j.error) throw { code: { not_configured: "server_off", rate_limited: "rate_limited", refused: "refused", prompt_too_large: "prompt_too_large", empty_completion: "empty_completion" }[j.error] || "server_err" };
-    if (!r.ok || !j.text) throw { code: "server_err" };
+    if (j.error) throw { code: { not_configured: "server_off", rate_limited: "rate_limited", refused: "refused", prompt_too_large: "prompt_too_large", empty_completion: "empty_completion" }[j.error] || "server_err", message: [j.status || r.status, j.detail].filter(Boolean).join(" ").slice(0, 160) };
+    if (!r.ok || !j.text) throw { code: "server_err", message: String(r.status) + (r.status === 504 ? " timed out" : "") };
     return j.text;
   }
   const headers = { "Content-Type": "application/json" };
@@ -1567,7 +1567,7 @@ async function ask(q) {
   } catch (e) {
     if (e?.code === "cancelled") AI.turns.push({ role: "assistant", content: e.text || "Stopped.", note: "Stopped." });
     else if (e?.code === "refused") AI.turns.push({ role: "assistant", content: "", html: `<p>${esc(ERR_COPY.refused)}</p>` });
-    else AI.turns.push({ role: "assistant", content: e?.text || "", html: e?.text ? "" : `<p>${esc((ERR_COPY[e?.code] || "Something went wrong reaching the AI. Try again.") + (e?.code === "http" && e.message ? " (" + e.message + ")" : ""))}</p>`, note: e?.text ? (ERR_COPY[e?.code] || "The answer was interrupted.") : "" });
+    else AI.turns.push({ role: "assistant", content: e?.text || "", html: e?.text ? "" : `<p>${esc((ERR_COPY[e?.code] || "Something went wrong reaching the AI. Try again.") + ((e?.code === "http" || e?.code === "server_err") && e.message ? " (" + e.message + ")" : ""))}</p>`, note: e?.text ? (ERR_COPY[e?.code] || "The answer was interrupted.") : "" });
     if (e?.code === "not_granted" || e?.code === "sampling_disabled") { AI.sample = null; AI.unavailable = ERR_COPY[e.code]; }
   } finally {
     AI.busy = false; AI.ctl = null; AI.status = "";
