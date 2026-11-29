@@ -65,20 +65,30 @@ export default async function handler(req, res) {
 }
 
 // NVIDIA API catalog (OpenAI-compatible, free developer credits). Used only when no Claude key is set.
+const NV_MODELS = [process.env.NVIDIA_MODEL, "meta/llama-3.3-70b-instruct", "meta/llama-3.1-70b-instruct", "meta/llama-3.1-8b-instruct"].filter(Boolean);
 async function nvidia(system, messages, res) {
-  try {
-    const r = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.NVIDIA_API_KEY },
-      body: JSON.stringify({ model: process.env.NVIDIA_MODEL || "meta/llama-3.3-70b-instruct", messages: [{ role: "system", content: system }, ...messages], temperature: 0.3, max_tokens: 2048 }),
-    });
-    if (r.status === 429) return res.status(429).json({ error: "rate_limited" });
-    if (r.status === 401 || r.status === 403) return res.status(503).json({ error: "not_configured" });
-    const j = await r.json().catch(() => null);
-    const text = j?.choices?.[0]?.message?.content;
-    if (!r.ok || !text) return res.status(502).json({ error: r.ok ? "empty_completion" : "upstream", status: r.status });
-    return res.status(200).json({ text, model: j.model });
-  } catch {
-    return res.status(502).json({ error: "upstream" });
+  let last = { status: 0, detail: "" };
+  for (const model of [...new Set(NV_MODELS)]) {
+    try {
+      const r = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: "Bearer " + process.env.NVIDIA_API_KEY },
+        body: JSON.stringify({ model, messages: [{ role: "system", content: system }, ...messages], temperature: 0.3, max_tokens: 1024, stream: false }),
+        signal: AbortSignal.timeout(50000),
+      });
+      const raw = await r.text();
+      let j = null; try { j = JSON.parse(raw); } catch {}
+      const text = j?.choices?.[0]?.message?.content;
+      if (r.ok && text) return res.status(200).json({ text, model: j.model || model });
+      last = { status: r.status, detail: String(j?.detail || j?.error?.message || j?.message || raw).slice(0, 200) };
+      console.error("nvidia", model, r.status, last.detail);
+      if (r.status === 429) return res.status(429).json({ error: "rate_limited" });
+      if (r.status === 401 || r.status === 403) return res.status(503).json({ error: "not_configured", detail: last.detail });
+      if (r.status !== 404 && r.status !== 400 && r.status < 500) break;
+    } catch (e) {
+      last = { status: 0, detail: String(e?.name === "TimeoutError" ? "timed out" : e?.message || e).slice(0, 200) };
+      console.error("nvidia", model, last.detail);
+    }
   }
+  return res.status(502).json({ error: "upstream", status: last.status, detail: last.detail });
 }
