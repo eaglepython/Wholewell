@@ -424,6 +424,12 @@ textarea#caseText { background: var(--surface); border-color: var(--line); borde
 .mark { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); box-shadow: none; }
 header.top { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 @media (max-width: 600px) { .trust { font-size: 0.82rem; } .trust li + li { display: none; } }
+
+/* quiet focus: no rings on mouse/touch, soft field highlight, keyboard ring kept */
+:focus:not(:focus-visible) { outline: none; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+input, textarea { caret-color: var(--accent); }
+.tour-hole { outline: 0; }
 </style>
 </head>
 <body>
@@ -960,7 +966,7 @@ function openClinGate() {
   document.getElementById("gateErr").textContent = "";
   document.getElementById("gateCode").value = "";
   if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
-  setTimeout(() => document.getElementById("gateCode").focus(), 30);
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) setTimeout(() => document.getElementById("gateCode").focus({ preventScroll: true }), 30);
 }
 function closeClinGate() { const d = document.getElementById("clinGate"); if (d.open) { if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); } }
 async function tryUnlock() {
@@ -1596,7 +1602,6 @@ function tourStep(dir) {
   card.innerHTML = `<span class="step">${i + 1} of ${TOUR.steps.length}</span><h3 id="tourTitle">${esc(st.title)}</h3><p>${esc(st.body)}</p>
     <div class="row"><button type="button" class="btn small" data-tour="skip">${last ? "Close" : "Skip tour"}</button><div class="row">${i > 0 ? `<button type="button" class="btn small" data-tour="back">Back</button>` : ""}<button type="button" class="btn primary small" data-tour="${last ? "done" : "next"}" id="tourNext">${last ? "Done" : "Next"}</button></div></div>`;
   requestAnimationFrame(() => placeTour(el));
-  setTimeout(() => document.getElementById("tourNext")?.focus(), 30);
 }
 function placeTour(el) {
   const r = el.getBoundingClientRect(), pad = 6, hole = document.getElementById("tourHole"), card = document.getElementById("tourCard");
