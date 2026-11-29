@@ -491,6 +491,39 @@ html, body { overflow-x: clip; overscroll-behavior-x: none; }
 #view { min-height: 70svh; overflow-anchor: auto; }
 @media (max-width: 880px) { .tabs { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 @media (prefers-reduced-motion: no-preference) { .finding, .cond { animation: none; } }
+/* ---- v17: symptoms library, AI read, at-a-glance tiles ---- */
+.glance { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.gtile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 12px 11px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); cursor: pointer; min-height: 88px; font: inherit; transition: transform .15s ease, border-color .15s ease; }
+.gtile svg { width: 22px; height: 22px; color: var(--accent); margin-bottom: 4px; }
+.gtile b { font-size: .95rem; font-weight: 650; }
+.gtile span { font-size: .78rem; color: var(--muted); }
+.gtile.warn svg { color: var(--major, #c62828); }
+.gtile.warn span { color: var(--major, #c62828); font-weight: 600; }
+@media (hover: hover) { .gtile:hover { border-color: var(--accent); transform: translateY(-1px); } }
+@media (max-width: 560px) { .glance { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .gtile { min-height: 76px; padding: 10px; } }
+details.sym > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; padding: 14px 40px 12px 16px; position: relative; }
+details.sym > summary::-webkit-details-marker { display: none; }
+details.sym > summary::after { content: ""; position: absolute; right: 18px; top: 20px; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .2s ease; }
+details.sym[open] > summary { border-bottom: 1px solid var(--line); }
+details.sym[open] > summary::after { transform: rotate(-135deg); top: 24px; }
+.cond.sym + .cond.sym, .cond + details.sym, details.sym + .cond { margin-top: 12px; }
+.urgentflags { background: color-mix(in srgb, var(--major, #c62828) 6%, var(--surface)); }
+.urgentflags h3 { color: var(--major, #c62828); }
+.symyou { background: var(--accent-soft); }
+.symcase p { margin: 0 0 6px; }
+.symsearch { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--sunk); color: var(--ink); margin-bottom: 10px; }
+.symchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.symchips .chip { cursor: pointer; padding: 6px 12px; font: inherit; font-size: .85rem; color: var(--ink); }
+.symchips .chip.hit { border-color: var(--accent); font-weight: 600; }
+.symchips .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #fff); }
+.aiask { margin-top: 8px; }
+.aibtn { display: inline-flex; align-items: center; gap: 6px; }
+.aibtn svg { width: 14px; height: 14px; color: var(--accent); }
+.aicase .rec h4 { margin: 10px 0 4px; }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.digest .tries a { color: var(--ink); text-decoration: none; }
+.digest .tries a:hover { text-decoration: underline; }
+@media (max-width: 880px) { .tab, .btn, .chip, .gtile { min-height: 40px; } }
 </style>
 </head>
 <body>
@@ -568,6 +601,8 @@ html, body { overflow-x: clip; overscroll-behavior-x: none; }
     <main class="out" id="out">
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="tab-plan" aria-selected="true" data-view="plan">Integrative plan</button>
+        <button class="tab" role="tab" id="tab-symptoms" aria-selected="false" data-view="symptoms">Symptoms</button>
+        <button class="tab" role="tab" id="tab-pharm" aria-selected="false" data-view="pharm">Herbs</button>
         <button class="tab" role="tab" id="tab-interactions" aria-selected="false" data-view="interactions"><span id="tabIxLabel">Interaction check</span><span class="count" id="ixCount">0</span></button>
         <button class="tab" role="tab" id="tab-ask" aria-selected="false" data-view="ask">Ask</button>
         <button class="tab" role="tab" id="tab-profile" aria-selected="false" data-view="profile">My profile</button>
@@ -993,7 +1028,9 @@ const URGENT = [
   [/(low blood sugar|hypoglyc|sugar (is |was )?(very |really )?low)[^.]{0,60}(confus|shak|sweat|seiz|can'?t (think|swallow))|(confus|shaking|sweaty|sweating)[^.]{0,60}(low blood sugar|sugar (is |was )?(very |really )?low)/, "Possible severe low blood sugar (confusion, shaking, sweating). It can look like a stroke. Call for help if the person is confused or can't swallow safely"],
   [/anaphyla|(throat|tongue|lips?|face) (is |are |feels? )?(swelling|swollen|closing)|swelling (of|in) (my |the |his |her )?(throat|tongue|lips|face)/, "Possible severe allergic reaction (swelling of the face, lips or throat)"],
   [/overdose|took too many|swallowed too many|took (a lot|way too much)/, "Possible overdose or poisoning (in the US, Poison Help: 1-800-222-1222)"],
-  [/vomiting blood|blood in (my |his |her )?(stool|poop)|black(,)? tarry stool/, "Bleeding from the gut"]
+  [/vomiting blood|blood in (my |his |her )?(stool|poop)|black(,)? tarry stool/, "Bleeding from the gut"],
+  [/(bleeding|blood)[^.]{0,40}(won'?t|doesn'?t|will not|does not|can'?t) stop|(heavy|lots of|a lot of|severe) bleeding|bleeding (heavily|a lot)|soaking (through )?(a )?(pad|towel|bandage)/, "Heavy bleeding or bleeding that won't stop with firm pressure"],
+  [/cough(ing|ed)? (up )?blood|blood when (i )?cough/, "Coughing up blood"]
 ];
 const SAMPLES_ME = [
   "I'm 58 and have type 2 diabetes and high blood pressure. I sleep badly and wake up at 3 am. I take metformin, lisinopril, Lipitor and a baby aspirin. I take fish oil and turmeric, and I'm thinking about trying berberine and melatonin.",
@@ -1080,6 +1117,7 @@ function parseCase(text) {
   }
   if (/\bSAMe\b/.test(text) && !supps.includes("same")) supps.push("same");
   state.urgent = URGENT.filter(([re]) => re.test(low)).map(([, label]) => label);
+  state.symptoms = matchSymptoms(low);
   state.conditions = conds;
   state.meds = meds.map((n) => ({ name: n, known: true }));
   state.supps = supps.map((id) => ({ id, label: SUPPS[id].name }));
@@ -1100,6 +1138,620 @@ const LIGHT = { green: ["Generally safe, often helps", "ok"], yellow: ["Use with
 function mindBodyCard(me) {
   return `<div class="cond"><header><h2>${me ? "Calm-body toolkit" : "Mind-body techniques"}</h2><span class="sub">Stoplight ratings adapted from the Mayo Clinic Guide to Integrative Medicine ${cite("mayo_mb")}</span></header><section><ul class="tries">${MINDBODY.map((m) => `<li><div class="top"><span class="nm">${esc(m.name)}</span><span class="pill ${LIGHT[m.light][1]}">${esc(LIGHT[m.light][0])}</span></div><p><strong>How:</strong> ${esc(m.how)}</p><p><strong>${me ? "May help with" : "Uses"}:</strong> ${esc(m.helps)}</p><p class="flagnote">${esc(m.care)}</p></li>`).join("")}</ul>
   <p class="hint">Green means generally safe with evidence it helps; yellow means some risk or unclear benefit. Even with a green light, tell your doctor what you're trying.</p></section></div>`;
+}
+
+/* ---------- Signs and symptoms library: red flags first, then presentation, causes, an example case, standard care and integrative options ---------- */
+const SYM_SRC = {
+  aao_epi: { t: "Tunkel DE et al. Clinical practice guideline: nosebleed (epistaxis). Otolaryngol Head Neck Surg 2020;162(1S):S1-S38." },
+  ml_bleed: { t: "MedlinePlus (NLM). Bleeding; Bruising; Blood thinners: what you need to know.", u: "https://medlineplus.gov/bleeding.html" },
+  aha_cp: { t: "Gulati M et al. 2021 AHA/ACC guideline for the evaluation and diagnosis of chest pain. Circulation 2021;144:e368-e454." },
+  n_head: { t: "NCCIH. Headaches: what you need to know.", u: "https://www.nccih.nih.gov/health/headaches-what-you-need-to-know" },
+  aan_mig: { t: "Holland S et al. Evidence-based guideline update: NSAIDs and other complementary treatments for episodic migraine prevention (AAN/AHS). Neurology 2012;78:1346-1353." },
+  acp_lbp: { t: "Qaseem A et al. Noninvasive treatments for acute, subacute, and chronic low back pain: ACP clinical practice guideline. Ann Intern Med 2017;166:514-530.", u: "https://doi.org/10.7326/M16-2367" },
+  n_lbp: { t: "NCCIH. Low-back pain and complementary health approaches.", u: "https://www.nccih.nih.gov/health/low-back-pain-and-complementary-health-approaches-what-you-need-to-know" },
+  acr_oa: { t: "Kolasinski SL et al. 2019 ACR/Arthritis Foundation guideline for the management of osteoarthritis of the hand, hip, and knee. Arthritis Care Res 2020;72:149-162." },
+  acg_gerd: { t: "Katz PO et al. ACG clinical guideline for the diagnosis and management of gastroesophageal reflux disease. Am J Gastroenterol 2022;117:27-56." },
+  aga_cc: { t: "Chang L et al. AGA-ACG clinical practice guideline on the pharmacological management of chronic idiopathic constipation. Gastroenterology 2023;164:1086-1106." },
+  who_ors: { t: "WHO. The treatment of diarrhoea: a manual for physicians and other senior health workers (oral rehydration salts and zinc)." },
+  n_ginger: { t: "NCCIH. Ginger.", u: "https://www.nccih.nih.gov/health/ginger" },
+  n_cold: { t: "NCCIH. Flu and colds: what you need to know (honey, zinc, echinacea, nasal saline).", u: "https://www.nccih.nih.gov/health/flu-and-colds-what-you-need-to-know" },
+  gold: { t: "Global Initiative for Chronic Obstructive Lung Disease (GOLD) report: pulmonary rehabilitation and breathing techniques." },
+  aao_bppv: { t: "Bhattacharyya N et al. Clinical practice guideline: benign paroxysmal positional vertigo (update). Otolaryngol Head Neck Surg 2017;156(3S):S1-S47." },
+  acp_dep: { t: "Qaseem A et al. Nonpharmacologic and pharmacologic treatments of adults in the acute phase of major depressive disorder: ACP guideline. Ann Intern Med 2023;176:239-252." },
+  n_dep: { t: "NCCIH. Depression and complementary health approaches.", u: "https://www.nccih.nih.gov/health/depression-and-complementary-health-approaches-what-you-need-to-know" },
+  nams: { t: "The Menopause Society. 2023 nonhormone therapy position statement. Menopause 2023;30:573-590." },
+  n_meno: { t: "NCCIH. Menopausal symptoms and complementary health approaches.", u: "https://www.nccih.nih.gov/health/menopausal-symptoms-and-complementary-health-approaches" },
+  ods_b12: { t: "NIH Office of Dietary Supplements. Vitamin B12 fact sheet (metformin and B12; deficiency signs).", u: "https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/" },
+  ods_b6: { t: "NIH Office of Dietary Supplements. Vitamin B6 fact sheet (nerve damage from high doses).", u: "https://ods.od.nih.gov/factsheets/VitaminB6-Consumer/" },
+  ods_iron: { t: "NIH Office of Dietary Supplements. Iron fact sheet.", u: "https://ods.od.nih.gov/factsheets/Iron-Consumer/" },
+  lakki: { t: "Lakkireddy D et al. Effect of yoga on arrhythmia burden, anxiety, depression, and quality of life in paroxysmal atrial fibrillation (YOGA My Heart). J Am Coll Cardiol 2013;61:1177-1182." },
+  n_fatigue: { t: "NCCIH. Tai chi and qi gong: in depth (fatigue, balance, quality of life).", u: "https://www.nccih.nih.gov/health/tai-chi-and-qi-gong-in-depth" }
+};
+Object.assign(SRC, SYM_SRC);
+const hasCls = (cm, ...c) => c.flatMap((k) => cm[k] || []);
+const hasMed = (re) => state.meds.filter((m) => re.test(m.name)).map((m) => m.name);
+const hasSupp = (...ids) => state.supps.filter((x) => ids.includes(x.id)).map((x) => SUPPS[x.id].name);
+const SYMPTOMS = [
+  { id: "bleed", name: "Bleeding or easy bruising", kw: /bleed|blood (in|from)|bruis|nose ?bleed|epistaxis|haemorrh|hemorrh|coughing (up )?blood|blood in (my )?(urine|pee|stool|poop)|heavy periods?|menorrhag|gums? bleed/,
+    emerg: ["Bleeding that doesn't stop after 10 to 15 minutes of firm pressure", "Vomiting blood or what looks like coffee grounds, or black, tarry stools", "Coughing up more than a little blood", "Heavy bleeding after an injury, or any head injury while on a blood thinner", "Bleeding with dizziness, fainting, a racing heart or pale, clammy skin", "Any vaginal bleeding in pregnancy"],
+    soon: ["New easy bruising, or bruises you can't explain", "Nosebleeds that keep coming back", "Bleeding gums, or tiny red-purple dots on the skin", "Periods heavy enough to soak a pad or tampon every hour, or lasting more than 7 days", "Blood in your urine, or bright red blood when you pass stool"],
+    pres: "Bleeding shows up as nosebleeds, bleeding gums, heavy periods, bruises that appear easily, blood in urine or stool, or cuts that keep oozing. Small surface bleeds are common and usually harmless. Bleeding from inside the body can be hidden: tiredness, breathlessness and pale skin may be the only signs of slow blood loss.",
+    causes: ["Blood thinners (warfarin, apixaban, rivaroxaban), aspirin, clopidogrel and pain relievers like ibuprofen", "Supplements that thin the blood: ginkgo, garlic pills, turmeric pills, high-dose fish oil, vitamin E, dong quai", "Dry air or nose picking (nosebleeds); gum disease (bleeding gums)", "Fibroids or hormone changes (heavy periods)", "Low platelets, liver disease, vitamin K shortage, or an inherited condition such as von Willebrand disease", "Stomach ulcers, hemorrhoids or bowel conditions (blood in stool)"],
+    case: { story: "A 68-year-old on warfarin for atrial fibrillation started turmeric capsules and ginkgo for memory. Two weeks later she notices bleeding gums and large bruises on her arms.", approach: "No emergency signs, but she should call her anticoagulation clinic the same day for an INR blood test. Both supplements can add to bleeding risk, so she stops them only after agreeing it with her care team, then keeps her diet steady. Cooking with turmeric is fine." },
+    standard: ["For a nosebleed: sit up, lean forward, and pinch the soft part of the nose firmly for 10 to 15 minutes without letting go.", "For a cut: firm direct pressure with a clean cloth, then raise the area if you can.", "If you take a blood thinner, call the clinic that manages it about any unusual bleeding. Don't stop it on your own.", "Your doctor may check a blood count, clotting tests (such as INR) and iron levels, and look for the source."],
+    stdSrc: ["aao_epi", "ecc", "ml_bleed", "ml_bleed"],
+    integ: [
+      { n: "Keep vitamin K intake steady (warfarin only)", g: "B", d: "Green leafy vegetables are healthy. With warfarin, eat about the same amount each week rather than avoiding them or suddenly eating much more.", src: "vitk" },
+      { n: "Stop bleeding-risk supplements before surgery", g: "B", d: "Anesthesia groups advise stopping herbal supplements such as ginkgo, garlic and ginseng about 1 to 2 weeks before surgery. Tell your surgeon everything you take.", src: "asa" },
+      { n: "Iron-rich foods after heavy periods", g: "B", d: "Beans, lentils, meat, fish and fortified cereals, with vitamin C foods, help rebuild iron. Take iron pills only if a test shows you need them.", src: "ods_iron" },
+      { n: "Humidify and moisturize for nosebleeds", g: "C", d: "A humidifier and a thin layer of petroleum jelly or saline gel inside the nose help when dry air triggers nosebleeds.", src: "aao_epi" }
+    ],
+    avoid: "Avoid starting ginkgo, garlic pills, turmeric or curcumin pills, high-dose fish oil, vitamin E, dong quai, feverfew or willow bark while you have unexplained bleeding or take a blood thinner.",
+    pf: (cm) => { const n = []; const bt = hasCls(cm, "anticoag", "antiplatelet"), ns = hasCls(cm, "nsaid"), sp = hasSupp("ginkgo", "fishoil", "turmeric", "garlic", "chamomile"); if (bt.length) n.push("You take " + bt.join(", ") + ", which thins the blood. Report unusual bleeding to your prescriber the same day."); if (ns.length) n.push(ns.join(", ") + " can cause stomach bleeding, more so with a blood thinner."); if (sp.length) n.push("Your supplements " + sp.join(", ") + " may add to bleeding risk."); return n; } },
+  { id: "chest", name: "Chest pain or pressure", kw: /chest|angina|heart (pain|attack)/,
+    emerg: ["Chest pain, pressure, squeezing or tightness, especially with sweating, nausea or breathlessness", "Pain spreading to the arm, jaw, neck or back", "Chest pain with fainting or a very fast or irregular heartbeat", "Sudden sharp chest pain with breathlessness, especially after a long trip, surgery or with a swollen leg"],
+    soon: ["Chest discomfort that comes with exercise and goes with rest", "Burning chest pain after meals that keeps coming back", "Pain when you press on the chest wall or move, lasting more than a few days"],
+    pres: "Heart-related chest pain often feels like pressure or heaviness rather than a sharp stab, and women, older adults and people with diabetes may feel only breathlessness, tiredness or nausea. Pain you can point to with one finger, that changes when you press or twist, is more often from muscles or ribs, but only an assessment can tell.",
+    causes: ["Heart: reduced blood flow (angina, heart attack), inflammation around the heart", "Lungs: a clot in the lung, pneumonia, collapsed lung", "Gut: acid reflux, esophageal spasm, gallbladder", "Chest wall: strained muscle, inflamed rib cartilage", "Anxiety and panic attacks (only after other causes are ruled out)"],
+    case: { story: "A 55-year-old with high blood pressure gets a heavy feeling in his chest when climbing stairs. It goes away after a few minutes of rest. He wonders whether hawthorn would help.", approach: "This pattern needs a doctor soon, and the emergency number if it comes at rest or lasts more than a few minutes. Supplements are not a substitute for heart testing. After assessment, cardiac rehab, stopping smoking, a Mediterranean-style diet and stress practices support heart care." },
+    standard: ["Call emergency services for possible heart pain. Don't drive yourself.", "Doctors use an ECG and blood tests (troponin) to check for heart damage, then decide on further tests.", "Once the heart is checked, treatment follows the cause: reflux medicines, physical therapy for chest-wall pain, or therapy for panic."],
+    stdSrc: ["ecc", "aha_cp", "aha_cp"],
+    integ: [
+      { n: "Cardiac rehabilitation and regular activity", g: "A", d: "Supervised exercise programs after heart problems improve recovery. Ask for a referral.", src: "aha_cp" },
+      { n: "Slow breathing or meditation for stress", g: "C", d: "Useful alongside care once a heart cause is ruled out or treated.", src: "mayo_mb" },
+      { n: "Mediterranean-style eating", g: "B", d: "Vegetables, beans, whole grains, nuts, olive oil and fish support heart health.", src: "katz" }
+    ],
+    avoid: "Don't use any supplement to self-treat chest pain. Stimulant products (bitter orange, high-dose caffeine, yohimbe) can strain the heart.",
+    pf: (cm) => hasCls(cm, "antiplatelet").length ? ["You take " + hasCls(cm, "antiplatelet").join(", ") + ". Tell emergency staff about it."] : [] },
+  { id: "breath", name: "Shortness of breath", kw: /short(ness)? of breath|breathless|out of breath|wheez|dyspn|hard to breathe|can'?t catch my breath/,
+    emerg: ["Struggling to breathe, unable to speak in full sentences", "Blue or grey lips or face", "Breathlessness with chest pain, fainting or coughing blood", "Sudden breathlessness after surgery, a long trip, or with one swollen leg"],
+    soon: ["Getting breathless with less activity than before", "Waking at night breathless, or needing more pillows", "Swollen ankles with breathlessness", "A wheeze or cough lasting more than 3 weeks"],
+    pres: "You feel you can't get enough air, breathe faster, or tire quickly with activity. It can come on suddenly (asthma attack, clot, allergy) or build up over months (heart failure, COPD, anemia, being less fit).",
+    causes: ["Asthma or COPD", "Heart failure or heart rhythm problems", "Chest infection", "Anemia (low blood count)", "Clot in the lung", "Anxiety and over-breathing", "Deconditioning or weight gain"],
+    case: { story: "A 70-year-old former smoker with COPD gets breathless walking to the mailbox and has stopped going out.", approach: "Check the inhaler technique and the action plan with the clinic. Pulmonary rehab and breathing techniques like pursed-lip breathing help people do more. Tai chi is a gentle option once a clinician agrees." },
+    standard: ["A clinician listens to the chest, checks oxygen, and may order a chest X-ray, breathing tests, an ECG or blood tests.", "Inhalers and an action plan for asthma or COPD; treatment for heart or blood causes."],
+    stdSrc: ["gold", "gold"],
+    integ: [
+      { n: "Pulmonary rehabilitation", g: "A", d: "Supervised exercise and education programs improve breathlessness and quality of life in COPD.", src: "gold" },
+      { n: "Pursed-lip and belly breathing", g: "B", d: "Breathe in through the nose, out slowly through pursed lips, about twice as long as the in-breath.", src: "gold" },
+      { n: "Tai chi or yoga", g: "C", d: "Gentle movement that improves exercise capacity in some studies.", src: "n_fatigue" }
+    ],
+    avoid: "Avoid inhaling essential oils or smoke-based remedies if you have asthma or COPD; they can trigger attacks.",
+    pf: () => [] },
+  { id: "head", name: "Headache", kw: /headache|migraine|head (hurts|pain|ache)|head is (pounding|killing)/,
+    emerg: ["A sudden, severe headache that peaks within a minute, the worst of your life", "Headache with fever and stiff neck, a rash, or confusion", "Headache with weakness, numbness, vision loss, trouble speaking or a drooping face", "Headache after a head injury, especially on a blood thinner"],
+    soon: ["A new headache after age 50", "Headaches that are getting worse or more frequent", "Headaches that wake you up or are worse when lying down or coughing", "Needing pain pills more than 2 or 3 days a week", "Headache in pregnancy or soon after giving birth"],
+    pres: "Tension headaches feel like a tight band on both sides. Migraines are often throbbing, on one side, with nausea and sensitivity to light or sound, and may follow a visual aura. Most headaches are not dangerous, but some patterns need urgent care.",
+    causes: ["Tension-type headache (stress, posture, poor sleep)", "Migraine", "Too many pain pills (medication overuse headache)", "Caffeine withdrawal, dehydration, skipped meals", "Sinus infection, eye strain", "Rarely: bleeding in the brain, meningitis, stroke, very high blood pressure"],
+    case: { story: "A 34-year-old teacher has throbbing one-sided headaches with nausea 4 times a month and takes ibuprofen most days.", approach: "No red flags, so this fits migraine. Daily painkillers can cause rebound headaches, so her doctor sets limits and may start a preventive. A headache diary, regular sleep and meals, and relaxation training help. Magnesium or riboflavin are options to ask about." },
+    standard: ["A clinician takes a history and examines the nerves; scans are needed only with red flags.", "Simple pain relievers early in an attack, migraine-specific medicines, and preventive medicines if attacks are frequent.", "Limit pain relievers to fewer than 10 to 15 days a month."],
+    stdSrc: ["ecc", "n_head", "n_head"],
+    integ: [
+      { n: "Relaxation training and biofeedback", g: "B", d: "Progressive muscle relaxation and biofeedback reduced migraine and tension headaches in studies.", src: "mayo_mb" },
+      { n: "Acupuncture", g: "B", d: "May reduce how often migraines and tension headaches happen.", src: "n_head" },
+      { n: "Magnesium", g: "B", d: "Rated probably effective for preventing migraine in the AAN/AHS review. Can cause loose stools.", src: "aan_mig", supp: "magnesium" },
+      { n: "Riboflavin (vitamin B2)", g: "B", d: "Probably effective for migraine prevention; turns urine bright yellow.", src: "aan_mig" },
+      { n: "Guided imagery", g: "C", d: "Reduced the severity and length of chronic tension headaches in studies.", src: "mayo_mb" }
+    ],
+    avoid: "Avoid butterbur products that aren't certified free of pyrrolizidine alkaloids, which can damage the liver. Feverfew may add to bleeding risk.",
+    pf: (cm) => { const n = []; const ns = hasCls(cm, "nsaid"); if (ns.length) n.push("Using " + ns.join(", ") + " on many days can itself cause headaches. Ask about a limit."); if (hasCls(cm, "anticoag").length) n.push("On a blood thinner, a headache after any knock to the head needs urgent care."); return n; } },
+  { id: "dizzy", name: "Dizziness or vertigo", kw: /dizz|vertigo|lightheaded|light-headed|room (is )?spinning|feel faint|off balance/,
+    emerg: ["Dizziness with a drooping face, arm weakness, trouble speaking, double vision or trouble walking", "Dizziness with chest pain, a racing or very slow heartbeat, or fainting", "Sudden severe vertigo with a new severe headache"],
+    soon: ["Dizziness when you stand up, especially after a medicine change", "Spinning when you roll over in bed or look up", "Dizziness with hearing loss or ringing in one ear", "Falls or near falls"],
+    pres: "People mean different things by dizzy: the room spinning (vertigo), feeling faint (lightheaded), or feeling unsteady. Saying which one you feel helps your clinician find the cause.",
+    causes: ["Inner ear: BPPV (crystals in the ear), vestibular neuritis, Meniere disease", "Low blood pressure, often from blood pressure pills, dehydration or standing quickly", "Low blood sugar with insulin or sulfonylureas", "Anemia, heart rhythm problems", "Anxiety", "Rarely: stroke"],
+    case: { story: "A 62-year-old feels the room spin for under a minute whenever she turns over in bed.", approach: "This sounds like BPPV. A clinician can confirm it and do a repositioning maneuver (Epley) that often fixes it in one or two sessions. She can learn to do it at home. Vestibular exercises help any leftover unsteadiness." },
+    standard: ["A clinician checks blood pressure lying and standing, the ears, eye movements and nerves.", "Repositioning maneuvers for BPPV; medicine review for low blood pressure; vestibular rehabilitation."],
+    stdSrc: ["aao_bppv", "aao_bppv"],
+    integ: [
+      { n: "Vestibular rehabilitation exercises", g: "A", d: "Guided head, eye and balance exercises retrain the balance system.", src: "aao_bppv" },
+      { n: "Tai chi for balance", g: "B", d: "Improves balance and lowers falls in older adults.", src: "n_fatigue" },
+      { n: "Fluids and standing up slowly", g: "C", d: "Sit on the bed edge for a minute before standing. Drink enough unless your doctor limits fluids.", src: "aao_bppv" }
+    ],
+    avoid: "Ginkgo is often sold for dizziness but isn't recommended for BPPV, and it adds bleeding risk. Sedating herbs (kava, valerian) can make unsteadiness worse.",
+    pf: (cm) => { const n = []; const bp = hasCls(cm, "antihtn"), gl = hasCls(cm, "hypoglycemic"), sd = hasCls(cm, "sedative"); if (bp.length) n.push(bp.join(", ") + " can make you lightheaded when you stand. Ask for a standing blood pressure check."); if (gl.length) n.push(gl.join(", ") + " can cause low blood sugar. Check your sugar if you feel shaky or sweaty."); if (sd.length || hasSupp("kava", "valerian").length) n.push("Sedating medicines or herbs can worsen unsteadiness."); return n; } },
+  { id: "abd", name: "Abdominal pain", kw: /stomach (pain|ache|hurts)|belly (pain|ache)|abdominal|tummy|cramps|abdomen/,
+    emerg: ["Sudden, severe belly pain, or a belly that's hard and very tender", "Pain with vomiting blood, black stools or fainting", "Pain with high fever, yellow skin or eyes, or no urine", "Severe pain in pregnancy or with a missed period", "Pain after an injury to the belly"],
+    soon: ["Pain that keeps coming back or lasts more than a few days", "Pain with weight loss you can't explain", "Pain that moves to the lower right side", "New bowel changes at age 45 or older"],
+    pres: "Belly pain can be crampy, burning, sharp or dull. Where it sits and what eases it give clues: upper middle burning suggests the stomach, lower right pain can be appendicitis, and crampy pain relieved by a bowel movement fits IBS.",
+    causes: ["Indigestion, gastritis, ulcers", "Gas, constipation, IBS", "Gastroenteritis (stomach bug)", "Gallstones, appendicitis, pancreatitis", "Urinary infection or kidney stones", "Period pain, ovarian cysts, pregnancy problems"],
+    case: { story: "A 29-year-old has crampy lower belly pain, bloating and alternating loose and hard stools for a year, better after a bowel movement. No blood, no weight loss.", approach: "This fits IBS, which a doctor confirms with a few simple tests. Peppermint oil capsules, gut-directed hypnotherapy and a guided low-FODMAP trial are evidence-based options alongside usual care." },
+    standard: ["A clinician examines the belly and may order blood, urine, pregnancy or stool tests, or an ultrasound.", "Treatment depends on the cause."],
+    stdSrc: ["acg", "acg"],
+    integ: [
+      { n: "Peppermint oil capsules (for IBS-type pain)", g: "B", d: "Enteric-coated capsules ease cramping. Can worsen heartburn.", src: "peppermint", supp: "peppermint" },
+      { n: "Gut-directed hypnotherapy", g: "B", d: "Helps many people with IBS.", src: "acg" },
+      { n: "Ginger for nausea", g: "C", d: "Ginger may ease nausea, including in pregnancy; ask first if you're on a blood thinner.", src: "n_ginger" },
+      { n: "Warmth and slow breathing", g: "C", d: "A heat pad and relaxed breathing can ease crampy pain once serious causes are excluded.", src: "mayo_mb" }
+    ],
+    avoid: "Don't take strong laxatives or herbal 'detox' products for undiagnosed belly pain.",
+    pf: (cm) => hasCls(cm, "nsaid").length ? [hasCls(cm, "nsaid").join(", ") + " can irritate the stomach and cause ulcers."] : [] },
+  { id: "gerd", name: "Heartburn or reflux", kw: /heartburn|reflux|gerd|acid (in my )?(throat|stomach)|indigestion|dyspeps/,
+    emerg: ["Chest pain that might be your heart (pressure, spreading to the arm or jaw, with sweating)", "Vomiting blood or black stools"],
+    soon: ["Trouble or pain swallowing, or food sticking", "Weight loss you can't explain", "Heartburn more than twice a week, or new heartburn after age 60", "Hoarseness or a cough that won't go away"],
+    pres: "A burning feeling behind the breastbone, often after meals or when lying down, sometimes with a sour taste in the mouth.",
+    causes: ["Acid reflux (GERD)", "Large or late meals, alcohol, smoking, weight gain", "Medicines such as NSAIDs and some blood pressure pills", "Hiatal hernia", "Pregnancy"],
+    case: { story: "A 45-year-old gets heartburn most nights after a late dinner and started peppermint tea to help.", approach: "No red flags. Eating earlier, raising the head of the bed and losing a little weight help. Peppermint can relax the valve at the top of the stomach and make reflux worse, so she swaps to ginger or chamomile tea. If it continues, an acid-reducing medicine trial is next." },
+    standard: ["Lifestyle changes plus acid-reducing medicine (antacids, H2 blockers, PPIs).", "A scope (endoscopy) if there are alarm signs or medicines don't help."],
+    stdSrc: ["acg_gerd", "acg_gerd"],
+    integ: [
+      { n: "Lose some weight if overweight", g: "A", d: "Weight loss reduces reflux symptoms.", src: "acg_gerd" },
+      { n: "No food 2 to 3 hours before bed", g: "B", d: "An empty stomach at bedtime means less reflux at night.", src: "acg_gerd" },
+      { n: "Raise the head of the bed", g: "B", d: "Blocks under the bed's head legs or a wedge pillow help night-time symptoms.", src: "acg_gerd" },
+      { n: "Stop smoking", g: "B", d: "Smoking weakens the valve between the esophagus and stomach.", src: "acg_gerd" }
+    ],
+    avoid: "Peppermint oil can make heartburn worse. Long-term licorice root raises blood pressure (DGL is the safer form).",
+    pf: (cm) => { const n = []; if (hasSupp("peppermint").length) n.push("Your peppermint oil can make reflux worse."); if (hasCls(cm, "nsaid").length) n.push(hasCls(cm, "nsaid").join(", ") + " can worsen heartburn and cause ulcers."); if (hasCls(cm, "ppi", "acid").length) n.push("Long-term acid medicines can lower B12, iron and magnesium; ask about checking them."); return n; } },
+  { id: "const", name: "Constipation", kw: /constipat|can'?t (poop|go to the toilet)|hard stools?|straining/,
+    emerg: ["Severe belly pain with a swollen belly and vomiting, and no gas passing"],
+    soon: ["Blood in the stool or black stools", "Weight loss you can't explain", "A new change in bowel habits at age 45 or older", "Constipation lasting more than 3 weeks despite changes"],
+    pres: "Fewer than three bowel movements a week, hard or lumpy stools, straining, or a feeling of not finishing.",
+    causes: ["Low fiber or fluid, inactivity", "Medicines: opioids, iron, calcium, some blood pressure pills, antacids", "IBS with constipation", "Underactive thyroid, diabetes", "Pregnancy"],
+    case: { story: "A 75-year-old started iron and calcium tablets and now goes every 4 days with straining.", approach: "No red flags. His doctor reviews whether both supplements are needed and their timing. Psyllium fiber, more fluids and daily walking come first; polyethylene glycol is the next step if needed." },
+    standard: ["Fiber, fluids and activity first.", "Osmotic laxatives such as polyethylene glycol (PEG) are strongly recommended; stimulant laxatives for short-term use."],
+    stdSrc: ["aga_cc", "aga_cc"],
+    integ: [
+      { n: "Psyllium (soluble fiber)", g: "B", d: "Start with a small dose and build up with plenty of water.", src: "aga_cc" },
+      { n: "Magnesium oxide", g: "B", d: "Conditionally recommended in the AGA-ACG guideline. Avoid with kidney disease.", src: "aga_cc", supp: "magnesium" },
+      { n: "Prunes and kiwifruit", g: "C", d: "Small trials suggest two kiwifruit or a handful of prunes a day help.", src: "aga_cc" },
+      { n: "Abdominal massage and a toilet footstool", g: "C", d: "Raising the knees above the hips can make passing stool easier.", src: "aga_cc" }
+    ],
+    avoid: "Avoid long-term senna 'detox teas' and cascara unless a doctor advises them.",
+    pf: (cm) => { const n = []; const s = hasSupp("iron", "calcium"); if (s.length) n.push("Your " + s.join(" and ") + " can cause constipation."); if (hasMed(/tramadol|oxycodone|hydrocodone|morphine|codeine/).length) n.push("Opioid pain medicines often cause constipation; ask about a plan."); return n; } },
+  { id: "diar", name: "Diarrhea", kw: /diarrh|loose (stools|bowel)|runny (stool|poo)|the runs/,
+    emerg: ["Signs of dehydration: very little urine, dizziness, confusion, very dry mouth", "Bloody or black stools", "High fever or severe belly pain", "Can't keep fluids down"],
+    soon: ["Diarrhea lasting more than 2 days in adults", "Diarrhea after antibiotics, a hospital stay or travel", "Diarrhea that wakes you at night, or with weight loss"],
+    pres: "Loose or watery stools three or more times a day. Most bouts are from a stomach bug and settle in a few days.",
+    causes: ["Viral or bacterial gastroenteritis, food poisoning", "Antibiotics (including C. difficile)", "Medicines and supplements: metformin, magnesium, high-dose vitamin C", "IBS, celiac disease, IBD", "Lactose intolerance"],
+    case: { story: "A 40-year-old got watery diarrhea on day 3 of antibiotics for a chest infection. No blood or fever.", approach: "Fluids with salts and sugar come first. Some probiotics may lower the chance of antibiotic-related diarrhea; a clinician should know if it worsens, lasts, or turns bloody, which can mean C. difficile." },
+    standard: ["Oral rehydration (ORS) for fluid loss; keep eating as tolerated.", "Stool tests if there's blood, fever, recent antibiotics or it lasts."],
+    stdSrc: ["who_ors", "who_ors"],
+    integ: [
+      { n: "Oral rehydration solution", g: "A", d: "Ready-made sachets, or the WHO recipe. Better than sports drinks or plain water when losses are large.", src: "who_ors" },
+      { n: "Probiotics during antibiotics", g: "C", d: "Some strains may reduce antibiotic-associated diarrhea. Avoid if your immune system is weak.", src: "n_ibs" },
+      { n: "Zinc for children (in low-resource settings)", g: "A", d: "WHO advises zinc for 10 to 14 days for children with diarrhea, alongside ORS.", src: "who_ors" }
+    ],
+    avoid: "Magnesium supplements, high-dose vitamin C and sugar alcohols (sorbitol, xylitol) can cause or worsen diarrhea.",
+    pf: () => { const n = []; if (hasMed(/metformin/).length) n.push("Metformin commonly causes loose stools; an extended-release form may help."); if (hasSupp("magnesium").length) n.push("Your magnesium supplement can loosen stools."); return n; } },
+  { id: "back", name: "Back pain", kw: /back (pain|ache|hurts|is killing)|lower back|lumbar|sciatica|backache/,
+    emerg: ["Loss of bladder or bowel control, or numbness around the groin or inner thighs", "New weakness in the legs", "Back pain with fever, after a serious fall, or with a cancer history"],
+    soon: ["Pain lasting more than 4 to 6 weeks", "Pain that's worse at night or at rest", "Weight loss you can't explain", "Pain shooting down one leg below the knee"],
+    pres: "Most low back pain comes from muscles, ligaments and joints and improves within weeks, even when it's very painful at first.",
+    causes: ["Muscle or ligament strain", "Disc problems and sciatica", "Arthritis of the spine", "Rarely: infection, fracture, cancer, kidney problems"],
+    case: { story: "A 38-year-old warehouse worker hurt his back lifting 5 days ago. No leg weakness or bladder changes.", approach: "No red flags, so imaging isn't needed. Staying active, heat, and massage, acupuncture or spinal manipulation are first-line options in the ACP guideline. If pain lasts, yoga, tai chi, mindfulness or a structured exercise program help." },
+    standard: ["Stay active; avoid bed rest. Imaging only with red flags.", "NSAIDs if needed and safe for you; avoid opioids for most back pain."],
+    stdSrc: ["acp_lbp", "acp_lbp"],
+    integ: [
+      { n: "Heat wraps", g: "B", d: "Moderate evidence for short-term relief of acute back pain.", src: "acp_lbp" },
+      { n: "Massage, acupuncture or spinal manipulation", g: "B", d: "First-line non-drug options in the ACP guideline.", src: "acp_lbp" },
+      { n: "Yoga, tai chi or exercise therapy (chronic pain)", g: "B", d: "Improve pain and function in back pain lasting more than 12 weeks.", src: "n_lbp" },
+      { n: "Mindfulness-based stress reduction", g: "B", d: "Improves pain and function in chronic low back pain.", src: "acp_lbp" }
+    ],
+    avoid: "Willow bark contains salicylates like aspirin; avoid it with blood thinners or NSAIDs.",
+    pf: (cm) => { const n = []; const bt = hasCls(cm, "anticoag", "antiplatelet"); if (bt.length) n.push("With " + bt.join(", ") + ", ask before using ibuprofen or naproxen for back pain."); return n; } },
+  { id: "joint", name: "Joint pain", kw: /joint (pain|ache)|arthrit|osteoarth|knee (pain|hurts)|hip (pain|hurts)|stiff joints|aching joints/,
+    emerg: ["A hot, red, swollen joint with fever", "Severe joint pain after a fall, especially if you can't bear weight"],
+    soon: ["Morning stiffness lasting more than an hour", "Several swollen joints", "Joint pain with a rash, fever or weight loss", "Muscle pain and weakness after starting a statin"],
+    pres: "Osteoarthritis causes pain with use and brief stiffness after rest, usually in knees, hips, hands. Inflammatory arthritis causes long morning stiffness and swelling, often in several small joints.",
+    causes: ["Osteoarthritis", "Inflammatory arthritis (rheumatoid, psoriatic)", "Gout", "Injury or overuse", "Viral illness", "Medicine side effects (statins can cause muscle aches)"],
+    case: { story: "A 66-year-old has knee pain when walking and on stairs, with 10 minutes of morning stiffness. She takes glucosamine and turmeric.", approach: "This fits knee osteoarthritis. Exercise, weight loss if needed and tai chi are strongly recommended. Topical NSAIDs are safer than pills for many older adults. Glucosamine isn't recommended by the ACR. Turmeric has small trials; check it with any blood thinner." },
+    standard: ["Exercise and weight management first; topical then oral NSAIDs if safe.", "Steroid injections, physical therapy, and joint replacement for severe cases. Inflammatory arthritis needs a rheumatologist."],
+    stdSrc: ["acr_oa", "acr_oa"],
+    integ: [
+      { n: "Exercise and physical therapy", g: "A", d: "Strongly recommended for hip and knee osteoarthritis.", src: "acr_oa" },
+      { n: "Tai chi", g: "A", d: "Strongly recommended for knee and hip osteoarthritis by the ACR.", src: "acr_oa" },
+      { n: "Acupuncture", g: "C", d: "Conditionally recommended for knee, hip and hand osteoarthritis.", src: "acr_oa" },
+      { n: "Turmeric or curcumin", g: "C", d: "Small trials show modest pain relief; adds bleeding risk.", src: "turmeric", supp: "turmeric" }
+    ],
+    avoid: "The ACR strongly recommends against glucosamine and chondroitin (for hip and knee) because trials don't show benefit.",
+    pf: (cm) => { const n = []; const st = hasCls(cm, "statin"); if (st.length) n.push(st.join(", ") + " can cause muscle aches; tell your doctor if pain started after it."); return n; } },
+  { id: "cough", name: "Cough, cold or sore throat", kw: /cough|cold\b|a cold|sore throat|runny nose|stuffy|congest|flu\b|sniffl/,
+    emerg: ["Trouble breathing, or blue lips", "Coughing up blood", "Chest pain with a high fever", "In a baby: fast breathing, poor feeding or a fever under 3 months of age"],
+    soon: ["Fever above 39 °C (102 °F) or lasting more than 3 days", "Cough lasting more than 3 weeks", "Symptoms that improve then get worse", "A dry cough that started after a new blood pressure pill"],
+    pres: "Colds bring a runny or stuffy nose, sore throat and cough, and usually clear in 7 to 10 days, though a cough can linger for weeks.",
+    causes: ["Viral colds and flu", "Allergies, asthma", "Acid reflux, postnasal drip", "ACE inhibitor blood pressure pills (dry cough)", "Pneumonia, whooping cough", "Smoking"],
+    case: { story: "A 50-year-old has a dry tickly cough for 2 months. He started lisinopril 3 months ago.", approach: "ACE inhibitors cause a dry cough in some people. His doctor can switch to another blood pressure pill. Honey and humidified air ease the tickle meanwhile." },
+    standard: ["Rest, fluids and pain relievers; antibiotics don't help viral colds.", "Flu antivirals for high-risk people early in the illness; vaccines prevent flu and COVID."],
+    stdSrc: ["n_cold", "n_cold"],
+    integ: [
+      { n: "Honey for cough (over age 1)", g: "B", d: "A spoon of honey eases cough, especially at night. Never give honey to babies under 1.", src: "n_cold" },
+      { n: "Saline nasal rinse", g: "C", d: "May ease congestion. Use distilled or boiled water.", src: "n_cold" },
+      { n: "Zinc lozenges", g: "C", d: "May shorten colds if started within a day. Avoid zinc nasal sprays (loss of smell).", src: "n_cold" },
+      { n: "Echinacea", g: "I", d: "Studies are mixed; little proof it shortens colds.", src: "n_cold" }
+    ],
+    avoid: "Never use zinc nasal sprays. Honey is unsafe for babies under 12 months.",
+    pf: () => { const n = []; const ace = hasMed(/pril$/); if (ace.length) n.push(ace.join(", ") + " can cause a dry cough. Ask your doctor if your cough started after it."); return n; } },
+  { id: "palp", name: "Palpitations (racing or skipping heart)", kw: /palpitat|racing heart|heart (is )?(racing|pounding|skipping|fluttering)|irregular heartbeat|afib|atrial fib/,
+    emerg: ["Palpitations with chest pain, fainting, severe breathlessness or confusion", "A very fast heartbeat that won't settle, with dizziness"],
+    soon: ["Palpitations that keep coming back or last more than a few minutes", "An irregular pulse when you check it", "Palpitations with a family history of sudden death"],
+    pres: "A feeling that the heart is pounding, fluttering, racing or skipping beats. Most are harmless extra beats, but some come from rhythm problems such as atrial fibrillation.",
+    causes: ["Extra beats (harmless in most people)", "Caffeine, alcohol, nicotine, energy drinks", "Anxiety and panic", "Atrial fibrillation and other rhythm problems", "Overactive thyroid, anemia, low potassium", "Stimulant supplements and some decongestants"],
+    case: { story: "A 48-year-old feels skipped beats in the evening, worse with coffee and poor sleep. ECG is normal.", approach: "After a normal assessment, cutting caffeine and alcohol, better sleep and stress practices help. For people with atrial fibrillation, yoga reduced episodes in a small trial." },
+    standard: ["ECG, and sometimes a wearable monitor; blood tests for thyroid, blood count and electrolytes.", "Treatment for the rhythm found, such as blood thinners and rate control for atrial fibrillation."],
+    stdSrc: ["aha_cp", "aha_cp"],
+    integ: [
+      { n: "Cut caffeine, alcohol and nicotine", g: "B", d: "Common triggers. Track them in your check-ins.", src: "aha_cp" },
+      { n: "Yoga (with atrial fibrillation)", g: "C", d: "Reduced AF episodes and anxiety in the YOGA My Heart trial.", src: "lakki" },
+      { n: "Slow breathing", g: "C", d: "Calms the stress response that can trigger extra beats.", src: "mayo_mb" }
+    ],
+    avoid: "Avoid bitter orange (synephrine), yohimbe, high-dose green tea extract and 'energy' blends. Licorice root can lower potassium and trigger rhythm problems.",
+    pf: () => { const n = []; const s = hasSupp("licorice", "ginseng", "greentea"); if (s.length) n.push("Your " + s.join(", ") + " can affect heart rate or potassium."); if (hasMed(/digoxin/).length) n.push("With digoxin, new palpitations or nausea need prompt review."); return n; } },
+  { id: "fatigue", name: "Tiredness and low energy", kw: /tired|fatigue|exhaust|no energy|low energy|worn out|drained/,
+    emerg: ["Sudden extreme weakness, or tiredness with chest pain, breathlessness or fainting"],
+    soon: ["Tiredness lasting more than 2 to 4 weeks", "Tiredness with weight loss, fever or night sweats", "Snoring with pauses in breathing, or falling asleep during the day", "Low mood or loss of interest"],
+    pres: "Feeling worn out, slow to recover, or unable to do usual tasks. Many things add up: sleep, mood, stress, diet, medicines and illness.",
+    causes: ["Poor or short sleep, sleep apnea", "Stress, anxiety, depression", "Anemia, low iron or B12", "Underactive thyroid, diabetes", "Medicines: sedatives, some blood pressure pills, antihistamines", "After viral illness, long COVID"],
+    case: { story: "A 52-year-old on metformin for 8 years feels tired and has tingling feet.", approach: "Her doctor checks blood count, thyroid and vitamin B12. Metformin can lower B12 over years, and the ADA advises checking it. Treating a deficiency, plus regular movement and sleep habits, helps." },
+    standard: ["A history and exam, then blood tests such as blood count, iron, thyroid, sugar and B12.", "Treat what's found; screen for depression and sleep apnea."],
+    stdSrc: ["ada", "ada"],
+    integ: [
+      { n: "Regular physical activity", g: "B", d: "Gradually building activity reduces fatigue in many conditions.", src: "n_fatigue" },
+      { n: "Tai chi or qigong", g: "C", d: "Reduced fatigue in several groups, including cancer survivors.", src: "n_fatigue" },
+      { n: "Sleep habits and CBT-I", g: "A", d: "If poor sleep is the driver, CBT-I is first-line.", src: "acp" }
+    ],
+    avoid: "Avoid 'energy' supplements with hidden stimulants. Don't take iron unless a test shows you need it.",
+    pf: (cm) => { const n = []; if (hasMed(/metformin/).length) n.push("You take metformin; ask about checking vitamin B12."); const sd = [...hasCls(cm, "sedative"), ...hasSupp("kava", "valerian", "melatonin")]; if (sd.length) n.push(sd.join(", ") + " can add to daytime tiredness."); return n; } },
+  { id: "numb", name: "Numbness or tingling", kw: /numb|tingl|pins and needles|neuropath|burning feet/,
+    emerg: ["Sudden numbness or weakness on one side of the face or body, or trouble speaking", "Numbness in the groin with bladder or bowel changes", "Spreading weakness in both legs over hours to days"],
+    soon: ["Tingling in the feet or hands that's spreading or lasts", "Numbness with a foot sore you didn't feel", "Tingling with tiredness or memory changes"],
+    pres: "Pins and needles, burning or loss of feeling, often starting in the toes and feet (peripheral neuropathy), or in the thumb and fingers at night (carpal tunnel).",
+    causes: ["Diabetes (nerve damage)", "Low vitamin B12 (including from metformin or acid medicines)", "Carpal tunnel or a pinched nerve in the neck or back", "Alcohol", "Too much vitamin B6", "Rarely: stroke or multiple sclerosis"],
+    case: { story: "A 60-year-old with type 2 diabetes on metformin has burning feet at night.", approach: "His doctor checks B12, sugar control and the feet. Daily foot checks and good shoes prevent injuries. Acupuncture has limited evidence for neuropathic pain." },
+    standard: ["Exam, blood sugar, B12 and thyroid tests; nerve studies if unclear.", "Control blood sugar, treat deficiencies; nerve pain medicines if needed."],
+    stdSrc: ["ada", "ods_b12"],
+    integ: [
+      { n: "Daily foot checks", g: "A", d: "With diabetes, look at your feet every day for cuts or sores you can't feel.", src: "ada" },
+      { n: "B12 if low", g: "A", d: "Correcting a proven deficiency can improve symptoms.", src: "ods_b12" },
+      { n: "Exercise and balance training", g: "C", d: "Helps strength and balance in neuropathy.", src: "n_fatigue" }
+    ],
+    avoid: "High-dose vitamin B6 can itself damage nerves. Check the label of B-complex products.",
+    pf: (cm) => { const n = []; if (hasMed(/metformin/).length) n.push("Metformin can lower vitamin B12 over time; ask for a check."); if (hasCls(cm, "ppi", "acid").length) n.push("Long-term acid medicines can lower B12."); return n; } },
+  { id: "mood", name: "Low mood", kw: /depress|low mood|sad all the time|hopeless|no interest|feel(ing)? down|can'?t enjoy/,
+    emerg: ["Thoughts of suicide or self-harm (in the US, call or text 988)", "Hearing voices or not sleeping for days with racing thoughts"],
+    soon: ["Low mood or loss of interest most days for 2 weeks or more", "Low mood after childbirth", "Using alcohol or drugs to cope"],
+    pres: "Feeling sad, empty or flat most of the day, losing interest in things, with changes in sleep, appetite, energy or concentration.",
+    causes: ["Depression", "Grief, stress, loneliness", "Thyroid problems, anemia, B12 deficiency", "Some medicines and alcohol", "Seasonal pattern (winter)", "After childbirth"],
+    case: { story: "A 35-year-old feels low and unmotivated most days since winter started. She wants to try St. John's wort and takes the pill.", approach: "Her doctor screens for depression and safety. Talking therapy (CBT) works as well as antidepressants for many people. St. John's wort can make the pill fail and interacts with many medicines. Light therapy fits a winter pattern, and exercise helps mood." },
+    standard: ["Screening, and a safety check about self-harm.", "CBT or antidepressants (similar benefit for moderate depression); both for severe depression."],
+    stdSrc: ["acp_dep", "acp_dep"],
+    integ: [
+      { n: "Exercise", g: "B", d: "Regular aerobic or strength exercise reduces depressive symptoms.", src: "n_dep" },
+      { n: "Mindfulness-based cognitive therapy", g: "A", d: "Lowers the chance of depression coming back.", src: "n_mind" },
+      { n: "Bright light therapy (winter pattern)", g: "B", d: "A light box each morning helps seasonal depression. Ask first with bipolar disorder.", src: "n_dep" },
+      { n: "St. John's wort", g: "B", d: "Works for mild to moderate depression in trials, but has serious drug interactions.", src: "sjw", supp: "sjw" }
+    ],
+    avoid: "Never combine St. John's wort with antidepressants, the pill, blood thinners, HIV or transplant medicines without your doctor.",
+    pf: (cm) => { const n = []; if (hasSupp("sjw").length) { const sr = hasCls(cm, "serotonergic"); n.push("You mentioned St. John's wort" + (sr.length ? ", which with " + sr.join(", ") + " can cause serotonin syndrome" : "; it interacts with many medicines") + "."); } return n; } },
+  { id: "flash", name: "Hot flashes and night sweats", kw: /hot flash|hot flush|night sweats|menopaus|perimenopaus/,
+    emerg: [],
+    soon: ["Bleeding after menopause (more than 12 months after your last period)", "Night sweats with weight loss or fever", "Hot flashes that disturb sleep or daily life"],
+    pres: "Sudden waves of heat over the face and chest, sweating and flushing, lasting a few minutes, often at night. Common for several years around menopause.",
+    causes: ["Menopause and perimenopause", "Some cancer treatments", "Overactive thyroid", "Infections or, rarely, lymphoma (night sweats with weight loss)", "Medicines such as some antidepressants"],
+    case: { story: "A 51-year-old has 8 hot flashes a day and wakes soaked at night. She can't take hormones after breast cancer and asks about black cohosh.", approach: "Nonhormone options with good evidence include CBT, clinical hypnosis, some antidepressants, gabapentin and fezolinetant. Black cohosh hasn't proven better than placebo and has rare liver injury reports, which matters after cancer treatment." },
+    standard: ["Hormone therapy is most effective for many people if it's safe for them.", "Nonhormone options: some SSRIs/SNRIs, gabapentin, fezolinetant."],
+    stdSrc: ["nams", "nams"],
+    integ: [
+      { n: "Cognitive behavioral therapy (CBT)", g: "A", d: "Recommended by The Menopause Society to reduce how much hot flashes bother you.", src: "nams" },
+      { n: "Clinical hypnosis", g: "A", d: "Recommended for reducing hot flashes.", src: "nams" },
+      { n: "Weight loss", g: "C", d: "May reduce hot flashes in some people.", src: "nams" },
+      { n: "Paced breathing", g: "I", d: "A small study in the Mayo guide found fewer hot flashes, but larger trials didn't confirm it. Harmless to try.", src: "mayo_mb" }
+    ],
+    avoid: "Black cohosh, soy pills, red clover and dong quai lack good evidence; black cohosh has rare liver injury reports.",
+    pf: () => [] }
+];
+const SYM_SRC_IDS = Object.keys(SYM_SRC);
+function matchSymptoms(low) { return SYMPTOMS.filter((s) => s.kw.test(low)).map((s) => s.id); }
+function symptomCard(s, opts = {}) {
+  const me = mode === "me", cmap = medClasses(), open = opts.open;
+  const pers = (state.meds.length || state.supps.length) ? s.pf(cmap) : [];
+  const integ = s.integ.map((a) => {
+    let safety = "";
+    if (a.supp && SUPPS[a.supp]) { const fs = checkSupp(a.supp, cmap, state.conditions); safety = fs.length ? (me ? plainPill(fs[0].sev) : pillFor(fs[0])) : (state.meds.length ? `<span class="pill ok">${me ? "No problems found with your medicines" : "No flags"}</span>` : ""); }
+    return `<li><div class="top"><span class="nm">${esc(a.n)}</span>${me ? evChip(a.g) : `<span class="grade g${a.g}">${a.g}</span>`}${safety}</div><p>${esc(a.d)} ${cite(a.src)}</p></li>`;
+  }).join("");
+  return `<details class="cond sym" id="sym-${s.id}"${open ? " open" : ""}><summary><h2>${esc(s.name)}</h2><span class="sub">${me ? "Warning signs first, then what may be going on and what helps" : "Red flags, presentation, differential, case, management"}</span></summary>
+    ${s.emerg.length ? `<section class="redflags urgentflags"><h3>${me ? "Call emergency services now if" : "Emergency red flags"}</h3><ul>${s.emerg.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><p class="hint">${esc(REGIONS[PROFILE.region]?.emerg || "911 in the US")} ${cite("ecc")}</p></section>` : ""}
+    <section class="redflags"><h3>${me ? "See a doctor soon if" : "Prompt review if"}</h3><ul>${s.soon.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>
+    ${pers.length ? `<section class="symyou"><h3>${me ? "Because of what you take" : "Medication and supplement links"}</h3><ul>${pers.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>` : ""}
+    <section><h3>${me ? "What it can look like" : "Presentation"}</h3><p>${esc(s.pres)}</p></section>
+    <section><h3>${me ? "Common causes (not a diagnosis)" : "Differential"}</h3><ul>${s.causes.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>
+    <section class="symcase"><h3>${me ? "An example" : "Case"}</h3><p>${esc(s.case.story)}</p><p><strong>${me ? "What usually happens:" : "Approach:"}</strong> ${esc(s.case.approach)}</p></section>
+    <section><h3>${me ? "What doctors usually do" : "Standard care"}</h3><ul>${s.standard.map((t, i) => `<li>${esc(t)} ${cite(s.stdSrc[i] || s.stdSrc[0])}</li>`).join("")}</ul></section>
+    <section><h3>${me ? "Integrative options alongside care" : "Integrative management (graded)"}</h3><ul class="tries">${integ}</ul><p class="flagnote">${esc(s.avoid)}</p>${aiBtn(me ? "I'm dealing with " + s.name.toLowerCase() + ". Given my profile, medicines and supplements, what should I watch for and what could I try?" : "Patient presenting with " + s.name.toLowerCase() + ": using the case and profile, give red flags to exclude, a focused differential, workup, and a graded integrative plan with interaction checks.")}</section>
+  </details>`;
+}
+let symQuery = "";
+function renderSymptoms() {
+  const me = mode === "me", q = symQuery.trim().toLowerCase();
+  const list = q ? SYMPTOMS.filter((s) => s.kw.test(" " + q + " ") || s.name.toLowerCase().includes(q)) : SYMPTOMS;
+  const hit = new Set(state.symptoms || []);
+  return urgentBox() + `<div class="cond"><header><h2>${me ? "Signs and symptoms" : "Signs and symptoms library"}</h2><span class="sub">${SYMPTOMS.length} topics. ${me ? "Warning signs always come first." : "Red flags first; grades are a draft for clinician review."}</span></header><section>
+    <input id="symSearch" class="symsearch" type="search" placeholder="${me ? "Search a symptom, like bleeding or dizzy" : "Search, e.g. epistaxis, dyspnea"}" value="${esc(symQuery)}" autocomplete="off">
+    <div class="chips symchips">${SYMPTOMS.map((s) => `<button class="chip${symQuery === s.name ? " on" : ""}${hit.has(s.id) ? " hit" : ""}" type="button" data-sym="${s.id}"${hit.has(s.id) ? ' title="Matches what you wrote"' : ""}>${esc(s.name)}</button>`).join("")}</div></section></div>
+    ${list.length ? list.map((s) => symptomCard(s, { open: list.length === 1 || hit.has(s.id) })).join("") : `<div class="empty">No topic matches "${esc(symQuery)}" yet. Ask Wholewell AI about it on the Ask tab, and check the warning signs above.</div>`}` + renderSourcesList();
+}
+function caseAiPrompt() {
+  const syms = SYMPTOMS.filter((s) => (state.symptoms || []).includes(s.id)).map((s) => ({ topic: s.name, emergency_signs: s.emerg, see_doctor_soon: s.soon, causes: s.causes, standard_care: s.standard, integrative: s.integ.map((a) => a.n + " (grade " + a.g + ", source " + a.src + ")"), avoid: s.avoid }));
+  return aiRules() + "\n\nTASK: The person typed the entry below into the main box. Work on it directly, triage first. Use check_interactions, get_profile and get_condition_guidance if available. Vetted symptom cards matched on the page (JSON, may be empty): " + JSON.stringify(syms).slice(0, 12000) +
+    "\nFormat with these bold headings, " + (mode === "me" ? "in plain words, under 300 words:" : "concise and clinical, under 350 words:") +
+    " **Get help now if** (the emergency signs that apply; if the entry already describes one, say to call emergency services first and keep the rest short), **What it could be** (common causes, clearly not a diagnosis), **What a clinician will do**, **Integrative options** ('-' bullets, each with its evidence level and any safety flag against their medicines and supplements; standard care first), **Questions to ask**. Cite vetted ids as [[id]]. If the entry is vague (a single word like 'bleeding'), cover the common situations briefly and end by asking one clarifying question.";
+}
+async function runCaseAi(text) {
+  if (!text.trim() || !aiUsable() || AI.caseBusy) return;
+  AI.caseBusy = true; AI.caseRes = { text: "", err: "", input: text }; if (view === "plan") render();
+  try { AI.caseRes.text = await aiOnce(caseAiPrompt(), "My entry: " + text.slice(0, 4000)); }
+  catch (e) { AI.caseRes.err = (ERR_COPY[e?.code] || "Couldn't reach the AI. Try again.") + (e?.detail ? " (" + String(e.detail).slice(0, 160) + ")" : ""); }
+  finally { AI.caseBusy = false; if (view === "plan") render(); }
+}
+function caseAiCard() {
+  const me = mode === "me";
+  const head = `<header><h2>${me ? "Wholewell AI on what you wrote" : "AI read of the case"}</h2><span class="sub">Triage first. Not a diagnosis.</span></header>`;
+  if (AI.caseBusy) return `<div class="cond aicase">${head}<section><p class="hint">Reading your entry and checking it against your medicines…</p></section></div>`;
+  if (AI.caseRes?.err) return `<div class="cond aicase">${head}<section><p class="flagnote">${esc(AI.caseRes.err)}</p><button class="btn small" type="button" id="caseAiRun">Try again</button></section></div>`;
+  if (AI.caseRes?.text) return `<div class="cond aicase">${head}<section class="rec">${mdLite(AI.caseRes.text)}<div class="row" style="margin-top:10px"><button class="btn small" type="button" id="caseAiRun">Ask again</button><button class="btn small" type="button" data-view="ask">Keep chatting</button></div></section></div>`;
+  const txt = $("#caseText")?.value || "";
+  if (!txt.trim()) return "";
+  return aiUsable() ? `<div class="cond aicase">${head}<section><p class="hint">Get a personal read of your entry, checked against your medicines.</p><button class="btn small primary" type="button" id="caseAiRun">Ask Wholewell AI</button></section></div>`
+    : `<div class="cond aicase">${head}<section><p class="hint">Switch on Wholewell AI in the Ask tab to get a personal read of anything you type.</p></section></div>`;
+}
+function symptomsOnPlan() {
+  const ids = state.symptoms || [];
+  if (!ids.length) return "";
+  return ids.map((id) => symptomCard(SYMPTOMS.find((s) => s.id === id), { open: ids.length === 1 })).join("");
+}
+
+function aiBtn(q, label) { return aiUsable() ? `<div class="row aiask"><button class="btn small aibtn" type="button" data-askgo="${esc(q)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.6 4.1 4.4.4-3.4 2.8 1.1 4.3L8 10.8 4.3 13.1l1.1-4.3L2 6l4.4-.4z" fill="currentColor"/></svg>${esc(label || (mode === "me" ? "Ask Wholewell AI" : "Ask AI"))}</button></div>` : ""; }
+const GL_ICON = {
+  sym: '<path d="M4 12h3l2-5 3 10 2-5h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  safe: '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  ai: '<path d="M12 3l2.2 5.6 6 .5-4.6 3.8 1.5 5.9L12 15.6l-5.1 3.2 1.5-5.9L3.8 9.1l6-.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  learn: '<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6v13.5" stroke="currentColor" stroke-width="2"/>'
+};
+function glanceCard() {
+  const me = mode === "me", f = allFindings(), flagged = f.filter((x) => x.sev !== "minor").length, syms = (state.symptoms || []).length;
+  const tiles = [
+    ["symptoms", "sym", me ? "Symptoms" : "Signs", syms ? syms + " matched" : SYMPTOMS.length + " topics"],
+    ["interactions", "safe", me ? "Safety check" : "Interactions", flagged ? flagged + " to review" : f.length ? "Nothing major" : "Add what you take"],
+    ["ask", "ai", "Wholewell AI", aiUsable() ? (me ? "Ask anything" : "Case copilot") : "Switch on"],
+    ["learn", "learn", me ? "Learn" : "Education", "New research daily"]
+  ];
+  return `<nav class="glance" aria-label="${me ? "Integrative medicine at a glance" : "Quick access"}">${tiles.map(([v, ic, t, sub]) => `<button class="gtile${v === "interactions" && flagged ? " warn" : ""}" type="button" data-view="${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${GL_ICON[ic]}</svg><b>${esc(t)}</b><span>${esc(sub)}</span></button>`).join("")}</nav>`;
+}
+let DIGEST = null, digestTopic = "all", digestBusy = false;
+const DIGEST_TOPICS = [["all", "All"], ["sleep", "Sleep"], ["heart", "Heart"], ["pain", "Pain"], ["mood", "Mood"]];
+async function loadDigest(force) {
+  if (digestBusy || (DIGEST && DIGEST.topic === digestTopic && !force)) return;
+  digestBusy = true; if (view === "learn") render();
+  try { const r = await fetch("/api/digest?topic=" + digestTopic, { signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined }); const j = r.ok ? await r.json() : null; DIGEST = j?.ok ? { topic: digestTopic, items: j.items, updated: j.updated } : { topic: digestTopic, err: true }; }
+  catch (e) { DIGEST = { topic: digestTopic, err: true }; }
+  finally { digestBusy = false; if (view === "learn") render(); }
+}
+function digestCard() {
+  const me = mode === "me";
+  if (!DIGEST && !digestBusy) setTimeout(() => loadDigest(), 0);
+  const chips = `<div class="chips symchips">${DIGEST_TOPICS.map(([k, l]) => `<button class="chip${k === digestTopic ? " on" : ""}" type="button" data-digest="${k}">${l}</button>`).join("")}</div>`;
+  let body;
+  if (digestBusy || !DIGEST) body = `<p class="hint">Fetching the latest trials and reviews…</p>`;
+  else if (DIGEST.err) body = `<p class="hint">The daily research feed runs on the Wholewell website. It isn't available in this preview.</p>`;
+  else if (!DIGEST.items.length) body = `<p class="hint">No new trials or reviews on this topic in the last 45 days.</p>`;
+  else body = `<ul class="tries">${DIGEST.items.map((x) => `<li><div class="top"><span class="nm"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></span><span class="pill ${/Meta|Systematic/.test(x.design) ? "ok" : "moderate"}">${esc(x.design)}</span></div><p class="hint" style="margin:2px 0 0">${esc(x.journal)} · ${esc(x.date)}</p>${aiBtn((me ? "Explain this new study in plain words, how strong it is, and whether it applies to me: " : "Appraise this study (design, bias, applicability to the current case): ") + x.title, me ? "What does this mean for me?" : "Appraise")}</li>`).join("")}</ul>`;
+  return `<div class="cond digest"><header><h2>${me ? "New research this month" : "Research digest"}</h2><span class="sub">PubMed trials and reviews, refreshed daily${DIGEST?.updated ? " · " + esc(new Date(DIGEST.updated).toLocaleDateString()) : ""}</span></header><section>${chips}${body}<p class="hint">New studies are leads, not advice. One trial rarely settles a question. ${cite("howick")}</p></section></div>`;
+}
+
+/* ---------- Integrative pharmacology: monographs (clinician) and plain summaries (personal), each checked live against the case and profile ---------- */
+Object.assign(SRC, {
+  anglee: { t: "Ang-Lee MK, Moss J, Yuan CS. Herbal medicines and perioperative care. JAMA 2001;286:208-216." },
+  linde_sjw: { t: "Linde K, Berner MM, Kriston L. St John's wort for major depression. Cochrane Database Syst Rev 2008;(4):CD000448." },
+  gem: { t: "DeKosky ST et al. Ginkgo biloba for prevention of dementia: a randomized controlled trial (GEM). JAMA 2008;300:2253-2262." },
+  vital: { t: "Manson JE et al. Marine n-3 fatty acids and prevention of cardiovascular disease and cancer (VITAL). N Engl J Med 2019;380:23-32." },
+  reduceit: { t: "Bhatt DL et al. Cardiovascular risk reduction with icosapent ethyl for hypertriglyceridemia (REDUCE-IT). N Engl J Med 2019;380:11-22." },
+  gencer: { t: "Gencer B et al. Effect of long-term marine omega-3 fatty acids supplementation on the risk of atrial fibrillation: meta-analysis of RCTs. Circulation 2021;144:1981-1990." },
+  piscitelli: { t: "Piscitelli SC et al. The effect of garlic supplements on the pharmacokinetics of saquinavir. Clin Infect Dis 2002;34:234-238." },
+  ried: { t: "Ried K et al. Effect of garlic on blood pressure: a systematic review and meta-analysis. BMC Cardiovasc Disord 2008;8:13." },
+  erland: { t: "Erland LAE, Saxena PK. Melatonin natural health products and supplements: significant variability of melatonin content. J Clin Sleep Med 2017;13:275-281." },
+  sarris: { t: "Sarris J et al. Kava for generalised anxiety disorder: a 16-week double-blind, randomised, placebo-controlled study. Aust N Z J Psychiatry 2020;54:288-297." }
+});
+const PHARM = [
+  { id: "sjw", latin: "Hypericum perforatum, aerial parts", std: "Extracts standardized to 0.3% hypericin and/or 3-5% hyperforin",
+    mech: "Hyperforin inhibits reuptake of serotonin, norepinephrine and dopamine. Hyperforin activates PXR, inducing CYP3A4, CYP2C9, CYP2C19 and P-glycoprotein (onset over about 1 to 2 weeks, offset over about 2 weeks).",
+    dose: "300 mg standardized extract three times daily (900 mg/day) in depression trials.",
+    ev: [["Mild to moderate depression", "B", "linde_sjw"], ["Severe depression", "I", "sjw"]],
+    ix: [["major", "Hormonal contraceptives: breakthrough bleeding and pregnancy (induction)", "sjw"], ["major", "Cyclosporine, tacrolimus: subtherapeutic levels and rejection", "sjw"], ["major", "HIV protease inhibitors and NNRTIs: loss of virologic control", "sjw"], ["major", "SSRIs, SNRIs, triptans, tramadol: serotonin syndrome", "sjw"], ["major", "Warfarin: lower INR (clot risk); digoxin: lower levels", "sjw"]],
+    contra: ["Pregnancy and breastfeeding (insufficient safety data)", "Bipolar disorder (can precipitate mania)", "Transplant, HIV therapy, or any narrow-therapeutic-index CYP3A4/P-gp substrate"],
+    ae: ["Photosensitivity", "GI upset, dizziness, dry mouth", "Hypomania"],
+    monitor: ["Drug levels or INR for 2 weeks after starting or stopping", "Mood and suicidality as with any antidepressant"],
+    periop: "Stop at least 5 days before surgery.", periopSrc: "anglee",
+    food: "Exercise, CBT or mindfulness-based approaches have comparable evidence for mild depression without the interaction burden.",
+    plain: "Studied for mild to moderate depression and works in trials, but it changes how the body handles many medicines, including the pill, blood thinners and transplant drugs." },
+  { id: "ginkgo", latin: "Ginkgo biloba, leaf", std: "EGb 761: 24% flavone glycosides, 6% terpene lactones",
+    mech: "Ginkgolides antagonize platelet-activating factor; flavonoids are antioxidant. Possible weak CYP2C19 induction.",
+    dose: "120-240 mg/day standardized extract in two or three doses.",
+    ev: [["Dementia prevention", "I", "gem"], ["Intermittent claudication", "C", "ginkgo"]],
+    ix: [["moderate", "Anticoagulants, antiplatelets, NSAIDs: additive bleeding (case reports of intracranial bleeds)", "ginkgo"], ["minor", "Efavirenz: reduced levels reported", "ginkgo"], ["minor", "Seizure threshold: case reports, mainly with seed (ginkgotoxin) exposure", "ginkgo"]],
+    contra: ["Bleeding disorders or planned surgery", "Seizure disorder (caution)"],
+    ae: ["Headache, GI upset, dizziness", "Bleeding (rare)"],
+    monitor: ["Bleeding signs with antithrombotics"],
+    periop: "Stop at least 36 hours before surgery (many centers use 1-2 weeks).", periopSrc: "anglee",
+    food: "For memory, the strongest evidence is for physical activity, blood pressure control and hearing correction.",
+    plain: "A large trial found it did not prevent dementia. It can add to bleeding risk." },
+  { id: "fishoil", latin: "Marine omega-3 fatty acids (EPA, DHA)", std: "Labeled EPA + DHA per capsule; prescription icosapent ethyl is pure EPA",
+    mech: "Reduce hepatic VLDL-triglyceride synthesis; shift eicosanoids toward less inflammatory mediators; mild antiplatelet effect.",
+    dose: "Hypertriglyceridemia: 2-4 g/day EPA+DHA (prescription forms). General supplementation trials: about 1 g/day.",
+    ev: [["Hypertriglyceridemia", "A", "omega3"], ["Primary CV prevention, 1 g/day", "I", "vital"], ["High-risk patients with high TG on statin, icosapent ethyl 4 g/day", "B", "reduceit"]],
+    ix: [["minor", "Anticoagulants and antiplatelets: possible additive bleeding at high doses", "omega3"], ["minor", "Antihypertensives: small additive BP lowering", "omega3"]],
+    contra: ["Fish or shellfish allergy (some products)", "History of atrial fibrillation (caution at doses above 1 g/day)"],
+    ae: ["Fishy aftertaste, GI upset", "Atrial fibrillation risk rises at doses above 1 g/day", "DHA-containing forms can raise LDL"],
+    monitor: ["Lipid panel", "Palpitations or irregular pulse"],
+    periop: "Usually continued; discuss high doses with the surgeon.", periopSrc: "asa",
+    food: "Two servings of oily fish a week (salmon, sardines, mackerel).",
+    plain: "Lowers high triglycerides. In healthy people it did not prevent heart attacks. High doses slightly raise the chance of an irregular heartbeat." },
+  { id: "turmeric", latin: "Curcuma longa, rhizome", std: "Curcuminoids 95%; often combined with piperine or formulated for absorption",
+    mech: "Curcumin inhibits NF-kB and COX-2 signalling; very low oral bioavailability. Piperine raises curcumin (and some drug) exposure by inhibiting glucuronidation and CYP3A4.",
+    dose: "500-2,000 mg/day curcuminoids in osteoarthritis trials, for up to about 3 months.",
+    ev: [["Knee osteoarthritis pain", "C", "turmeric"]],
+    ix: [["moderate", "Warfarin and antiplatelets: INR rise and bleeding reports", "turmeric"], ["minor", "Piperine formulations: may raise levels of co-administered CYP3A4 substrates", "turmeric"]],
+    contra: ["Gallstones or bile-duct obstruction", "Liver disease (hepatotoxicity reports, often with high-bioavailability products)"],
+    ae: ["GI upset", "Drug-induced liver injury (LiverTox case series)"],
+    monitor: ["LFTs if symptoms (fatigue, dark urine, jaundice)", "INR with warfarin"],
+    periop: "Stop about 2 weeks before surgery.", periopSrc: "asa",
+    food: "Turmeric in cooking is safe and doesn't carry these risks.",
+    plain: "Small studies suggest modest relief for knee arthritis. Pills, unlike cooking, can add to bleeding risk and rarely harm the liver." },
+  { id: "garlic", latin: "Allium sativum, bulb", std: "Garlic powder standardized to allicin yield, or aged garlic extract",
+    mech: "Organosulfur compounds (allicin, ajoene) inhibit platelet aggregation and cause modest vasodilation.",
+    dose: "600-900 mg/day garlic powder, or 600-1,200 mg/day aged garlic extract, in BP trials.",
+    ev: [["Hypertension (about 8/6 mmHg in hypertensive patients)", "C", "ried"], ["Cholesterol", "I", "garlic"]],
+    ix: [["moderate", "Anticoagulants and antiplatelets: additive bleeding", "garlic"], ["major", "Saquinavir: levels fell by about half", "piscitelli"]],
+    contra: ["Bleeding disorders", "HIV protease inhibitor therapy"],
+    ae: ["Breath and body odor, heartburn", "Bleeding (rare)"],
+    monitor: ["BP", "Bleeding signs with antithrombotics"],
+    periop: "Stop at least 7 days before surgery.", periopSrc: "anglee",
+    food: "Garlic in food is fine; a DASH-style diet lowers BP more.",
+    plain: "May lower blood pressure a little. Pills can add to bleeding risk and interfere with some HIV medicines." },
+  { id: "berberine", latin: "Berberine (from Berberis spp., Hydrastis canadensis/goldenseal, Coptis)", std: "Berberine HCl",
+    mech: "Activates AMPK; upregulates LDL receptor expression. Inhibits CYP2D6, CYP2C9 and CYP3A4.",
+    dose: "500 mg two or three times daily with meals in glucose and lipid trials.",
+    ev: [["Type 2 diabetes (A1c lowering, mostly small trials)", "C", "goldenseal"], ["Dyslipidemia", "C", "goldenseal"]],
+    ix: [["major", "Cyclosporine: raised levels", "wu"], ["moderate", "Insulin, sulfonylureas: additive hypoglycemia", "goldenseal"], ["moderate", "CYP2D6/2C9/3A4 substrates with narrow margins", "goldenseal"]],
+    contra: ["Pregnancy and breastfeeding; neonates (bilirubin displacement, kernicterus risk)"],
+    ae: ["Constipation, cramping, diarrhea"],
+    monitor: ["Glucose (hypoglycemia) and A1c", "Levels of interacting drugs"],
+    periop: "Stop about 2 weeks before surgery (glucose effects).", periopSrc: "asa",
+    food: "Structured diet and activity programs have stronger evidence for glucose control.",
+    plain: "May lower blood sugar and cholesterol. It interacts with several medicines and isn't safe in pregnancy." },
+  { id: "kava", latin: "Piper methysticum, root", std: "Kavalactones; water-based noble-cultivar root extracts are traditional",
+    mech: "Kavalactones modulate GABA-A receptors and inhibit norepinephrine reuptake; inhibit several CYP enzymes.",
+    dose: "About 120-250 mg/day kavalactones in anxiety trials, short term.",
+    ev: [["Generalized anxiety disorder", "I", "sarris"]],
+    ix: [["major", "Alcohol, benzodiazepines, other CNS depressants: additive sedation", "kava"], ["major", "Hepatotoxic drugs (e.g., acetaminophen at high dose, methotrexate)", "kava"], ["minor", "Levodopa: reduced effect reported", "kava"]],
+    contra: ["Liver disease or regular alcohol use", "Pregnancy and breastfeeding", "Depression (caution)"],
+    ae: ["Severe hepatotoxicity (FDA advisory)", "Sedation; dermopathy with heavy use"],
+    monitor: ["LFTs at baseline and periodically"],
+    periop: "Stop at least 24 hours before surgery.", periopSrc: "anglee",
+    food: "CBT and mindfulness have stronger evidence for anxiety.",
+    plain: "Calming herb with mixed results for anxiety, and rare but serious liver damage." },
+  { id: "valerian", latin: "Valeriana officinalis, root", std: "Valerenic acid",
+    mech: "Valerenic acid modulates GABA-A receptors.",
+    dose: "300-600 mg extract 30-120 minutes before bed in insomnia trials.",
+    ev: [["Chronic insomnia", "I", "aasm"]],
+    ix: [["moderate", "Benzodiazepines, alcohol, opioids, other sedatives: additive sedation", "valerian"]],
+    contra: ["Liver disease (rare hepatotoxicity)", "Pregnancy"],
+    ae: ["Morning grogginess, headache", "Withdrawal-like symptoms if stopped abruptly after long use"],
+    monitor: ["Daytime sedation, driving"],
+    periop: "Taper over weeks rather than stopping abruptly before surgery.", periopSrc: "anglee",
+    food: "CBT-I is first-line for chronic insomnia.",
+    plain: "Popular for sleep, but sleep specialists don't recommend it because studies are weak." },
+  { id: "melatonin", latin: "N-acetyl-5-methoxytryptamine (synthetic)", std: "Immediate or prolonged release; labeled content varies widely",
+    mech: "MT1/MT2 receptor agonist; shifts circadian phase and has mild sleep-promoting effects. Metabolized by CYP1A2.",
+    dose: "0.5-5 mg; for circadian shifting, low doses a few hours before the desired bedtime.",
+    ev: [["Chronic insomnia", "I", "aasm"], ["Jet lag and delayed sleep phase", "B", "melatonin"]],
+    ix: [["moderate", "Fluvoxamine (CYP1A2 inhibition): markedly raised melatonin levels", "melatonin"], ["moderate", "Sedatives and alcohol: additive sedation", "melatonin"], ["minor", "Warfarin: case reports of INR change", "melatonin"]],
+    contra: ["Autoimmune disease (caution)", "Pregnancy and breastfeeding (insufficient data)"],
+    ae: ["Morning grogginess, headache, vivid dreams"],
+    monitor: ["Product quality: measured content ranged from -83% to +478% of label", "Use in children only with a clinician"],
+    periop: "Usually no specific hold; discuss with the anesthesia team.", periopSrc: "asa",
+    food: "Morning daylight and a regular schedule shift the body clock too.",
+    plain: "Helps with jet lag and body-clock problems more than ordinary insomnia. Product strength varies a lot." },
+  { id: "licorice", latin: "Glycyrrhiza glabra, root", std: "Glycyrrhizin content; DGL (deglycyrrhizinated) has most removed",
+    mech: "Glycyrrhetinic acid inhibits 11-beta-HSD2, letting cortisol activate mineralocorticoid receptors: sodium retention, hypertension, hypokalemia.",
+    dose: "No therapeutic dose recommended; keep glycyrrhizin under about 100 mg/day.",
+    ev: [["Dyspepsia (DGL)", "I", "licorice"]],
+    ix: [["major", "Thiazide and loop diuretics: severe hypokalemia", "licorice"], ["major", "Digoxin: toxicity via hypokalemia", "licorice"], ["moderate", "Antihypertensives: reduced effect", "licorice"], ["moderate", "Corticosteroids: potentiated effects", "licorice"]],
+    contra: ["Hypertension, heart failure, kidney disease, hypokalemia", "Pregnancy"],
+    ae: ["Pseudohyperaldosteronism: hypertension, edema, hypokalemia, arrhythmia"],
+    monitor: ["BP and potassium"],
+    periop: "Stop about 2 weeks before surgery.", periopSrc: "asa",
+    food: "DGL forms avoid most of the blood pressure effect.",
+    plain: "Regular licorice root can raise blood pressure and drop potassium. DGL is the safer form." },
+  { id: "magnesium", latin: "Magnesium salts (oxide, citrate, glycinate)", std: "Elemental magnesium content differs by salt",
+    mech: "Cofactor for ATP-dependent enzymes; NMDA antagonism and vascular smooth-muscle relaxation; osmotic laxative effect.",
+    dose: "Supplement upper limit 350 mg/day elemental for adults; migraine prevention trials used 400-600 mg/day under supervision.",
+    ev: [["Migraine prevention", "B", "aan_mig"], ["Chronic constipation (oxide)", "B", "aga_cc"]],
+    ix: [["moderate", "Quinolones and tetracyclines: chelation; take the antibiotic 2 h before or 4-6 h after", "magnesium"], ["moderate", "Bisphosphonates: separate by at least 2 h", "magnesium"], ["minor", "PPIs and diuretics cause magnesium loss", "magnesium"]],
+    contra: ["Kidney disease (hypermagnesemia)"],
+    ae: ["Diarrhea, cramping"],
+    monitor: ["Serum magnesium and renal function in CKD"],
+    periop: "No specific hold.", periopSrc: "asa",
+    food: "Nuts, seeds, beans, whole grains and leafy greens.",
+    plain: "Can help prevent migraines and ease constipation. It needs spacing from some antibiotics and bone medicines." },
+  { id: "ashwagandha", latin: "Withania somnifera, root", std: "Withanolides",
+    mech: "Withanolides have GABA-mimetic and cortisol-lowering effects in small studies; may raise thyroid hormone levels.",
+    dose: "300-600 mg/day root extract in stress and sleep trials, 6-8 weeks.",
+    ev: [["Stress and perceived anxiety", "C", "ashwagandha"], ["Sleep quality", "C", "ashwagandha"]],
+    ix: [["moderate", "Sedatives and alcohol: additive sedation", "ashwagandha"], ["moderate", "Thyroid hormone: possible additive effect", "ashwagandha"], ["moderate", "Immunosuppressants: theoretical opposition", "ashwagandha"]],
+    contra: ["Pregnancy", "Liver disease", "Hyperthyroidism"],
+    ae: ["Drug-induced liver injury (LiverTox case series)", "GI upset, drowsiness"],
+    monitor: ["LFTs if symptoms", "Thyroid tests with thyroid disease"],
+    periop: "Stop about 2 weeks before surgery.", periopSrc: "asa",
+    food: "Mind-body practices (slow breathing, yoga) have green-light safety for stress.",
+    plain: "Small trials suggest it helps stress and sleep. Rare liver injury, and not for pregnancy." },
+  { id: "peppermint", latin: "Mentha x piperita, leaf oil", std: "Enteric-coated capsules, about 180-225 mg (0.2 mL) oil",
+    mech: "Menthol blocks calcium channels in intestinal smooth muscle (antispasmodic); kappa-opioid and TRPM8 effects on visceral pain.",
+    dose: "One enteric-coated capsule two or three times daily before meals in IBS trials.",
+    ev: [["IBS global symptoms and abdominal pain", "B", "acg"]],
+    ix: [["minor", "Antacids, H2 blockers, PPIs: may dissolve the enteric coating early (heartburn)", "peppermint"], ["minor", "Cyclosporine: possible raised levels (limited data)", "peppermint"]],
+    contra: ["GERD or hiatal hernia", "Infants and young children (menthol near the face)"],
+    ae: ["Heartburn, perianal burning"],
+    monitor: ["Reflux symptoms"],
+    periop: "No specific hold.", periopSrc: "asa",
+    food: "Peppermint tea is milder and may still worsen reflux.",
+    plain: "Good evidence for IBS cramps. It can make heartburn worse." },
+  { id: "rye", latin: "Monascus purpureus fermented rice", std: "Monacolin K (chemically identical to lovastatin); content varies, and FDA treats products with meaningful monacolin K as unapproved drugs",
+    mech: "HMG-CoA reductase inhibition by monacolin K.",
+    dose: "1,200-2,400 mg/day providing about 10 mg monacolin K in lipid trials.",
+    ev: [["LDL lowering", "B", "rye"]],
+    ix: [["major", "Statins: duplicate therapy, myopathy", "rye"], ["major", "Strong CYP3A4 inhibitors (clarithromycin, itraconazole, large amounts of grapefruit): rhabdomyolysis risk", "rye"]],
+    contra: ["Pregnancy and breastfeeding", "Liver or kidney disease", "Prior statin myopathy"],
+    ae: ["Myalgia, raised liver enzymes", "Citrinin contamination (nephrotoxin) in some products"],
+    monitor: ["Lipid panel at 6-12 weeks", "CK and LFTs if symptoms"],
+    periop: "Stop about 2 weeks before surgery.", periopSrc: "asa",
+    food: "Soluble fiber, plant sterols and a Mediterranean diet lower LDL without drug-level variability.",
+    plain: "Works like a low-dose statin, with unknown strength per bottle. Never take it with a statin." }
+];
+let pharmQuery = "", pharmOpen = "";
+function pharmFit(m) {
+  const cmap = medClasses(), out = [];
+  for (const f of checkSupp(m.id, cmap, state.conditions)) out.push([f.sev, (f.meds.length ? "With " + f.meds.join(", ") + ": " : f.condName ? "With " + f.condName + ": " : "") + (mode === "me" ? plainOf(f) : f.fx + ". " + f.act)]);
+  const P = PROFILE;
+  const all = (m.contra.join(" ") + " " + m.ae.join(" ") + " " + m.ix.map((x) => x[1]).join(" ")).toLowerCase();
+  for (const [on, label, re] of [[P.pregnant, "pregnant or trying", /pregnan/], [P.breastfeeding, "breastfeeding", /breastfeed/], [P.kidney, "kidney disease", /kidney|renal|nephro/], [P.liver, "liver disease", /liver|hepat/], [P.bleeding, "a bleeding risk", /bleed/]])
+    if (on && re.test(all)) out.push(["major", (mode === "me" ? "Your profile says " : "Profile: ") + label + ". " + (mode === "me" ? "Talk to your doctor before using this." : "See contraindications and cautions.")]);
+  if (P.surgery) out.push(["moderate", "Surgery planned: " + m.periop]);
+  if (state.supps.some((x) => x.id === m.id)) out.push(["minor", mode === "me" ? "You mentioned taking this." : "Currently taking (from the case)."]);
+  return out;
+}
+function pharmCard(m) {
+  const me = mode === "me", S = SUPPS[m.id], fit = pharmFit(m), open = pharmOpen === m.id || !!pharmQuery;
+  const fitHtml = fit.length ? `<ul class="tries">${fit.map(([sev, t]) => `<li><div class="top">${me ? plainPill(sev) : `<span class="pill ${sev}">${SEV_LABEL[sev]}</span>`}</div><p>${esc(t)}</p></li>`).join("")}</ul>` : `<p class="hint">${state.meds.length || state.supps.length ? "No flags against the current medicines, supplements or profile in this dataset. Not proof of safety." : (me ? "Add your medicines on the left to check this against them." : "Enter a case to check this against the patient's medicines and profile.")}</p>`;
+  const evHtml = m.ev.map(([u, g, s]) => `<li><div class="top"><span class="nm">${esc(u)}</span>${me ? evChip(g) : `<span class="grade g${g}">${g}</span>`}</div> ${cite(s)}</li>`).join("");
+  const head = `<summary><h2>${esc(S.name)}</h2><span class="sub">${me ? esc(m.plain.split(".")[0]) + "." : esc(m.latin)}</span></summary>`;
+  if (me) return `<details class="cond sym pharm"${open ? " open" : ""}>${head}
+    <section class="symyou"><h3>For you</h3>${fitHtml}</section>
+    <section><h3>What it is</h3><p>${esc(m.plain)}</p></section>
+    <section><h3>What the evidence says</h3><ul class="tries">${evHtml}</ul></section>
+    <section class="redflags"><h3>Not for you if</h3><ul>${m.contra.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>
+    <section><h3>Food or lifestyle first</h3><p>${esc(m.food)}</p><p class="hint">Doses aren't shown in personal mode. Ask your doctor or pharmacist what's right for you.</p>${aiBtn("Is " + S.name + " a good fit for me, given my health, medicines and what matters to me? What would I ask my pharmacist?")}</section></details>`;
+  return `<details class="cond sym pharm"${open ? " open" : ""}>${head}
+    <section class="symyou"><h3>Patient fit (live from case and profile)</h3>${fitHtml}</section>
+    <section><h3>Preparation</h3><p>${esc(m.std)}</p></section>
+    <section><h3>Mechanism and kinetics</h3><p>${esc(m.mech)}</p></section>
+    <section><h3>Studied dose</h3><p>${esc(m.dose)}</p><p class="hint">Doses are those used in trials, not a prescription. Verify against a current monograph and product label.</p></section>
+    <section><h3>Evidence by indication</h3><ul class="tries">${evHtml}</ul></section>
+    <section><h3>Interactions</h3><ul class="tries">${m.ix.map(([sev, t, s]) => `<li><div class="top"><span class="pill ${sev}">${SEV_LABEL[sev]}</span></div><p>${esc(t)} ${cite(s)}</p></li>`).join("")}</ul></section>
+    <section class="redflags"><h3>Contraindications and cautions</h3><ul>${m.contra.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>
+    <section><h3>Adverse effects</h3><ul>${m.ae.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>
+    <section><h3>Monitoring</h3><ul>${m.monitor.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>
+    <section><h3>Perioperative</h3><p>${esc(m.periop)} ${cite(m.periopSrc)}</p></section>
+    <section><h3>Patient-centered alternative</h3><p>${esc(m.food)}</p>${aiBtn("Counsel this patient on " + S.name + ": fit with their conditions, medications, profile and stated priorities; interaction management; monitoring plan; and a shared-decision summary.", "Draft counselling")}</section></details>`;
+}
+function renderPharm() {
+  const me = mode === "me", q = pharmQuery.trim().toLowerCase();
+  const taking = new Set(state.supps.map((x) => x.id));
+  const list = PHARM.filter((m) => !q || (SUPPS[m.id].name + " " + m.latin + " " + SUPPS[m.id].aliases.join(" ")).toLowerCase().includes(q)).sort((a, b) => (taking.has(b.id) ? 1 : 0) - (taking.has(a.id) ? 1 : 0));
+  return urgentBox() + `<div class="cond"><header><h2>${me ? "Herbs and supplements" : "Integrative pharmacology"}</h2><span class="sub">${PHARM.length} ${me ? "common products, checked against what you take" : "monographs, cross-checked live against the case and profile"}</span></header><section>
+    <input id="pharmSearch" class="symsearch" type="search" placeholder="${me ? "Search, like turmeric or melatonin" : "Search by common or Latin name"}" value="${esc(pharmQuery)}" autocomplete="off">
+    <div class="chips symchips">${PHARM.map((m) => `<button class="chip${pharmOpen === m.id ? " on" : ""}${taking.has(m.id) ? " hit" : ""}" type="button" data-pharm="${m.id}">${esc(SUPPS[m.id].name)}</button>`).join("")}</div>
+    ${me ? "" : `<p class="hint">Grades are a draft for clinician review. Sources include NIH ODS, NCCIH, LiverTox, ASA and primary trials. Rakel's Integrative Medicine and the other uploaded textbooks are not yet readable here, so nothing is quoted from them.</p>`}</section></div>
+    ${list.length ? list.map(pharmCard).join("") : `<div class="empty">No monograph for "${esc(pharmQuery)}" yet. Ask Wholewell AI, and check it in the Safety check tab.</div>`}` + renderSourcesList();
 }
 
 /* ---------- Interaction engine ---------- */
@@ -1146,7 +1798,7 @@ function renderPlan() {
   const counts = { major: 0, moderate: 0, minor: 0 };
   for (const f of findings) counts[f.sev]++;
   const conds = CONDITIONS.filter((c) => state.conditions.has(c.id));
-  let html = urgentBox() + `<div class="summary">
+  let html = urgentBox() + symptomsOnPlan() + caseAiCard() + `<div class="summary">
     <div class="stat"><b>${conds.length}</b><span>condition${conds.length === 1 ? "" : "s"} planned</span></div>
     <div class="stat major"><b>${counts.major}</b><span>major flags</span></div>
     <div class="stat moderate"><b>${counts.moderate}</b><span>moderate flags</span></div>
@@ -1245,14 +1897,14 @@ function renderPlanMe() {
   const counts = { major: 0, moderate: 0, minor: 0 };
   for (const x of f) counts[x.sev]++;
   const conds = CONDITIONS.filter((c) => state.conditions.has(c.id));
-  let html = urgentBox() + `<div class="summary">
+  let html = urgentBox() + symptomsOnPlan() + caseAiCard() + `<div class="summary">
     <div class="stat"><b>${conds.length}</b><span>health topic${conds.length === 1 ? "" : "s"}</span></div>
     <div class="stat major"><b>${counts.major}</b><span>to avoid</span></div>
     <div class="stat moderate"><b>${counts.moderate}</b><span>to ask about</span></div>
     <div class="stat minor"><b>${counts.minor}</b><span>to be aware of</span></div></div>`;
   const top = f.filter((x) => x.sev !== "minor");
   if (top.length) html += `<div class="cond"><header><h2>Check these first</h2><span class="sub">Your supplements and your medicines together</span></header><section><ul class="tries">${top.map((x) => `<li><div class="top">${plainPill(x.sev)}<span class="nm">${esc(x.suppName)}${esc(pairText(x))}</span></div><p>${esc(plainOf(x))} ${x.src.map(cite).join("")}</p></li>`).join("")}</ul></section></div>`;
-  if (!conds.length) html += `<div class="empty">Tell us what you'd like help with, in your own words or by picking a topic on the left. This prototype covers trouble sleeping, anxiety, high blood pressure, type 2 diabetes and IBS. You can still check your supplements on the next tab.</div>`;
+  if (!conds.length && !(state.symptoms || []).length) html += `<div class="empty">Tell us what's going on in your own words, like "bleeding gums" or "dizzy when I stand". Wholewell checks warning signs first, then shows options. Browse all ${SYMPTOMS.length} topics in <button class="linkbtn" type="button" data-view="symptoms">Symptoms</button>${aiUsable() ? ", and Wholewell AI reads anything you write" : ""}.</div>`;
   const taking = new Set(state.supps.map((sp) => sp.id));
   for (const c of conds) {
     const pc = PLAIN_COND[c.id];
@@ -1305,7 +1957,7 @@ function renderInteractionsMe() {
   if (!state.supps.length) html += `<div class="empty">Add a supplement, herb or tea on the left to check it against your medicines.</div>`;
   else if (!state.meds.length) html += `<div class="empty">Add your medicines on the left so your supplements can be checked against them.</div>`;
   else if (!f.length) html += `<div class="empty">No problems found between these in this prototype's list of ${RULES.length} known interactions. That doesn't prove they're safe together, so still ask your pharmacist.</div>`;
-  for (const x of f) html += `<div class="finding ${x.sev}"><div class="head">${plainPill(x.sev)}<span class="pair">${esc(x.suppName)}${esc(pairText(x))}</span></div><p>${esc(plainOf(x))} ${x.src.map(cite).join("")}</p></div>`;
+  for (const x of f) html += `<div class="finding ${x.sev}"><div class="head">${plainPill(x.sev)}<span class="pair">${esc(x.suppName)}${esc(pairText(x))}</span></div><p>${esc(plainOf(x))} ${x.src.map(cite).join("")}</p>${aiBtn("Explain " + x.suppName + pairText(x) + " for me: why it matters, what to watch for, and what to ask my pharmacist.")}</div>`;
   if (cautions.length) html += `<div class="cond"><header><h2>Good to know about your supplements</h2></header><section><ul>${cautions.map((sp) => `<li><strong>${esc(SUPPS[sp.id].name)}:</strong> ${esc(SUPPS[sp.id].caution)} ${cite(SUPPS[sp.id].src)}</li>`).join("")}</ul></section></div>`;
   if (unknown.length) html += `<p class="hint">This tool doesn't know ${esc(unknown.join(", "))}, so they weren't checked. Ask your pharmacist about them.</p>`;
   html += safetyChecklist() + renderSourcesList();
@@ -1577,10 +2229,10 @@ async function ask(q) {
 }
 
 const LABELS = {
-  me: { case: "Tell us about you", analyze: "Show my options", cond: "What you want help with", meds: "Your medicines (brand or generic)", supps: "Supplements, herbs and teas", tabs: ["Options", "Safety check", "About", "Me", "Resources", "Learn", "Community"], s2: "My dad on warfarin",
+  me: { case: "Tell us about you", analyze: "Show my options", cond: "What you want help with", meds: "Your medicines (brand or generic)", supps: "Supplements, herbs and teas", tabs: ["Options", "Safety check", "About", "Me", "Resources", "Learn", "Community", "Symptoms", "Herbs"], s2: "My dad on warfarin",
     placeholder: "Describe what's going on in your own words: health problems, the medicines you take, and any supplements, herbs or teas you use or are thinking about.",
     notice: "<details><summary><strong>For learning, not a diagnosis.</strong> Check with your doctor or pharmacist before changing anything.<span class=\"more\">More</span></summary><p>Wholewell gives general information from public health sources and integrative medicine books. It can miss interactions and doesn't know your full health picture. In an emergency, call your local emergency number.</p></details>" },
-  clin: { case: "Patient case", analyze: "Build plan", cond: "Conditions", meds: "Medications", supps: "Supplements taken or considered", tabs: ["Plan", "Interactions", "Sources", "Patient", "Library", "Education", "Community"], s2: "Older adult on warfarin",
+  clin: { case: "Patient case", analyze: "Build plan", cond: "Conditions", meds: "Medications", supps: "Supplements taken or considered", tabs: ["Plan", "Interactions", "Sources", "Patient", "Library", "Education", "Community", "Signs", "Pharmacology"], s2: "Older adult on warfarin",
     placeholder: "Describe the patient: conditions, medications, supplements.",
     notice: "<details><summary><strong>Preview, not for clinical use.</strong> Grades are a draft for clinician review.<span class=\"more\">More</span></summary><p>Plans and interaction flags come from public sources cited inline (NIH NCCIH, NIH Office of Dietary Supplements, FDA, and specialty-society guidelines), not from copyrighted textbooks. A missing flag does not mean a combination is safe.</p></details>" }
 };
@@ -1588,7 +2240,7 @@ function applyLabels() {
   const L = LABELS[mode];
   $("#lblCase").textContent = L.case; $("#analyze").textContent = L.analyze; $("#lblCond").textContent = L.cond;
   $("#lblMeds").textContent = L.meds; $("#lblSupps").textContent = L.supps; $("#s2btn").textContent = L.s2;
-  $("#tab-plan").textContent = L.tabs[0]; $("#tabIxLabel").textContent = L.tabs[1]; $("#tab-method").textContent = L.tabs[2]; $("#tab-profile").textContent = L.tabs[3]; $("#tab-library").textContent = L.tabs[4]; $("#tab-learn").textContent = L.tabs[5]; $("#tab-community").textContent = L.tabs[6]; $("#modeCard").innerHTML = modeCardHtml();
+  $("#tab-plan").textContent = L.tabs[0]; $("#tabIxLabel").textContent = L.tabs[1]; $("#tab-method").textContent = L.tabs[2]; $("#tab-profile").textContent = L.tabs[3]; $("#tab-library").textContent = L.tabs[4]; $("#tab-learn").textContent = L.tabs[5]; $("#tab-community").textContent = L.tabs[6]; $("#tab-symptoms").textContent = L.tabs[7]; $("#tab-pharm").textContent = L.tabs[8]; $("#modeCard").innerHTML = modeCardHtml();
   $("#caseText").placeholder = L.placeholder; $("#notice").innerHTML = L.notice;
   for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
   { const lk = document.getElementById("clinLock"); if (lk) lk.hidden = clinUnlocked; }
@@ -1620,7 +2272,10 @@ function render() {
   if (view === "library") { $("#view").innerHTML = renderLibrary(); return; }
   if (view === "learn") { $("#view").innerHTML = renderLearn(); return; }
   if (view === "community") { $("#view").innerHTML = renderCommunity(); return; }
-  $("#view").innerHTML = (view === "plan" ? dailyCard() + dueBar() + profileFlagsCard() : "") + (view === "plan" ? (me ? renderPlanMe() : renderPlan()) : view === "interactions" ? (me ? renderInteractionsMe() : renderInteractions()) : (me ? renderMethodMe() : renderMethod()));
+  if (view === "symptoms") { $("#view").innerHTML = renderSymptoms(); return; }
+  if (view === "pharm") { $("#view").innerHTML = renderPharm(); return; }
+  const triage = view === "plan" && (state.urgent.length || (state.symptoms || []).length);
+  $("#view").innerHTML = (view === "plan" && !triage ? glanceCard() + dailyCard() + dueBar() + profileFlagsCard() : "") + (view === "plan" ? (me ? renderPlanMe() : renderPlan()) + (triage ? glanceCard() + dailyCard() + dueBar() + profileFlagsCard() : "") : view === "interactions" ? (me ? renderInteractionsMe() : renderInteractions()) : (me ? renderMethodMe() : renderMethod()));
 }
 
 /* ---------- Plan as text ---------- */
@@ -1960,7 +2615,7 @@ function profileSummary() {
   return { profile: { age_band: P.age, sex: P.sex, pregnant: P.pregnant, breastfeeding: P.breastfeeding, kidney_disease: P.kidney, liver_disease: P.liver, surgery_planned: P.surgery, bleeding_risk: P.bleeding, allergies: P.allergies, goals: P.goals, diet: P.diet, activity: P.activity, sleep_hours: P.sleepHrs, stress_level: P.stress },
     region: regionSummary(), patient_story: { what_matters: P.matters, beliefs_and_traditions: P.beliefs, support: P.support, barriers: P.barriers }, clinic_protocol_notes: mode === "clin" && CLINIC.notes.trim() ? CLINIC.notes.slice(0, 2000) : undefined,
     profile_flags: profileFlags().map((f) => ({ severity: f.sev, supplements: f.names, note: f.text, source: f.src })),
-    recent_checkins: CHECKINS.slice(-6) };
+    recent_checkins: CHECKINS.slice(-6), self_checks: (() => { try { return SELFCHECKS.slice(-4); } catch (e) { return []; } })(), last_recommendation: RECS.at(-1)?.text?.slice(0, 600), symptoms_in_entry: (state.symptoms || []).map((id) => SYMPTOMS.find((x) => x.id === id)?.name) };
 }
 function profileFlagsCard() {
   const f = profileFlags(); if (!f.length) return "";
@@ -2204,7 +2859,7 @@ function badgeList() {
 }
 function renderLearn() {
   const me = mode === "me", st = streak(), b = badgeList(), earned = b.filter((x) => x[2]).length;
-  let html = urgentBox();
+  let html = urgentBox() + digestCard();
   html += `<div class="hud"><div class="stat"><b>${st}</b><span>week check-in streak</span></div><div class="stat"><b>${Object.keys(LESSONS_DONE).length}/${LESSONS.length}</b><span>lessons done</span></div><div class="stat"><b>${earned}/${b.length}</b><span>badges</span></div><div class="stat"><b>${EXPS.filter((e) => !e.ended).length}</b><span>active experiments</span></div></div>`;
   html += `<div class="cond"><header><h2>${me ? "Quick self-checks" : "Screeners"}</h2><span class="sub">${me ? "Private, saved only on this device" : "Patient-facing; results stay in this browser"}</span></header><section><div class="row">${Object.entries(SCREENS).map(([k, v]) => `<button type="button" class="btn ${openScreen === k ? "primary" : ""}" data-screen="${k}">${esc(me ? v.name : v.clinName)}</button>`).join("")}</div>`;
   if (openScreen) {
@@ -2338,7 +2993,7 @@ function submitPost() {
 document.getElementById("gateForm").addEventListener("submit", (e) => { e.preventDefault(); tryUnlock(); });
 function setView(v) {
   const prev = view;
-  view = ["plan", "interactions", "ask", "profile", "learn", "community", "library", "method"].includes(v) ? v : "plan";
+  view = ["plan", "symptoms", "pharm", "interactions", "ask", "profile", "learn", "community", "library", "method"].includes(v) ? v : "plan";
   const tabs = document.querySelector(".tabs");
   // Keep the page steady: if the tab bar is stuck at the top, start the new tab right under it instead of jumping.
   const stuckTop = tabs ? tabs.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(tabs).top) || 0) : 0;
@@ -2392,7 +3047,13 @@ document.addEventListener("click", (e) => {
   else if (t.id === "aiSave") saveAiSettings();
   else if (t.id === "copyQs") copyText(questions().map((q, i) => `${i + 1}. ${q}`).join("\n"), "Questions");
   else if (t.dataset.sample) { const txt = (mode === "me" ? SAMPLES_ME : SAMPLES)[+t.dataset.sample]; $("#caseText").value = txt; parseCase(txt); render(); }
-  else if (t.id === "analyze") { parseCase($("#caseText").value); render(); if (window.innerWidth <= 880) $("#out").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (t.dataset.sym) { const sy = SYMPTOMS.find((x) => x.id === t.dataset.sym); symQuery = symQuery === sy.name ? "" : sy.name; render(); }
+  else if (t.dataset.pharm) { pharmOpen = pharmOpen === t.dataset.pharm ? "" : t.dataset.pharm; pharmQuery = ""; render(); document.querySelector(".pharm[open]")?.scrollIntoView({ block: "nearest" }); }
+  else if (t.dataset.askgo) { setView("ask"); ask(t.dataset.askgo); }
+  else if (t.id === "caseAiRun") runCaseAi($("#caseText").value);
+  else if (t.id === "digestMore") { digestTopic = t.dataset.topic || "all"; loadDigest(true); }
+  else if (t.dataset.digest) { digestTopic = t.dataset.digest; loadDigest(true); }
+  else if (t.id === "analyze") { const txt = $("#caseText").value; parseCase(txt); AI.caseRes = null; render(); if (aiUsable() && ["builtin", "server"].includes(AI.settings.kind) && txt.trim() && AI.settings.autoCase !== false) runCaseAi(txt); if (window.innerWidth <= 880) $("#out").scrollIntoView({ behavior: "smooth", block: "start" }); }
   else if (t.dataset.cond) { const id = t.dataset.cond; state.conditions.has(id) ? state.conditions.delete(id) : state.conditions.add(id); render(); }
   else if (t.dataset.rmMed) { state.meds.splice(+t.dataset.rmMed, 1); render(); }
   else if (t.dataset.rmSupp) { state.supps.splice(+t.dataset.rmSupp, 1); render(); }
@@ -2414,7 +3075,7 @@ $("#suppForm").addEventListener("submit", (e) => {
   else if (!state.supps.some((s) => s.label.toLowerCase() === v.toLowerCase())) state.supps.push({ id: null, label: v });
   $("#suppInput").value = ""; render();
 });
-document.addEventListener("input", (e) => { if (e.target.type === "range" && e.target.dataset.out) { const o = document.getElementById(e.target.dataset.out); if (o) o.textContent = e.target.value; } });
+document.addEventListener("input", (e) => { if (e.target.id === "symSearch" || e.target.id === "pharmSearch") { if (e.target.id === "pharmSearch") pharmQuery = e.target.value; else symQuery = e.target.value; const id = e.target.id; const pos = e.target.selectionStart; render(); const el = document.getElementById(id); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (x) {} } return; } if (e.target.type === "range" && e.target.dataset.out) { const o = document.getElementById(e.target.dataset.out); if (o) o.textContent = e.target.value; } });
 document.addEventListener("change", (e) => { if (e.target.id === "autoRecs") { PROFILE.autoRecs = e.target.checked; persistAll(); } if (e.target.id === "recFreq") { PROFILE.recFreq = e.target.value; persistAll(); } if (e.target.id === "dailyOn") { PROFILE.daily = e.target.checked; persistAll(); } if (e.target.id === "useResearch") AI.useResearch = e.target.checked; if (e.target.id === "aiKind") { AI.settings.kind = e.target.value; if (AI.settings.kind === "ollama") { AI.settings.baseUrl = "http://localhost:11434/v1"; AI.settings.model = AI.settings.model || "llama3.1"; } render(); } });
 document.addEventListener("keydown", (e) => { if (e.target.id === "askInput" && e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); const v = e.target.value; e.target.value = ""; ask(v); } });
 function cleanUrl() { if (location.hash) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
