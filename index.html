@@ -1342,7 +1342,7 @@ const RESEARCH_SERVER = "FastTrack Connector";
     if (m) { try { const lt = await m.listTools(RESEARCH_SERVER); AI.research = (lt.servers || []).some((x) => x.server === RESEARCH_SERVER); } catch (e) { AI.research = false; } }
   } catch (e) { AI.unavailable = "No built-in assistant here."; }
   if (!AI.sample && location.protocol.startsWith("http")) {
-    try { const r = await fetch("/api/chat", { cache: "no-store" }); const j = r.ok ? await r.json() : null; AI.server = !!j?.configured; AI.serverDeployed = !!j?.ok; } catch (e) { AI.server = false; }
+    try { const r = await fetch("/api/chat", { cache: "no-store" }); const j = r.ok ? await r.json() : null; AI.server = !!j?.configured; AI.serverProvider = j?.provider === "nvidia" ? "NVIDIA" : "Claude"; AI.serverDeployed = !!j?.ok; } catch (e) { AI.server = false; }
   }
   if (!AI.sample && AI.settings.kind === "builtin") AI.settings.kind = AI.server ? "server" : "ollama";
   if (AI.settings.kind === "server" && !AI.server && !AI.sample) AI.settings.kind = "ollama";
@@ -1489,7 +1489,7 @@ function renderAsk() {
       ${AI.research && AI.settings.kind === "builtin" ? `<label><input type="checkbox" id="useResearch" ${AI.useResearch ? "checked" : ""}> Search recent research papers</label>` : `<span class="hint" style="margin:0">${AI.settings.kind === "builtin" ? "Research search needs the FastTrack connector." : "Research search is available with the built-in assistant."}</span>`}
       <div class="row">${AI.turns.length ? `<button class="btn small" type="button" id="clearChat">Clear</button>` : ""}${AI.busy ? `<button class="btn" type="button" id="stopAsk">Stop</button>` : `<button class="btn primary" type="button" id="sendAsk" ${aiUsable() ? "" : "disabled"}>Ask</button>`}</div>
     </div>
-    <p class="hint" style="margin:0">${AI.settings.kind === "builtin" ? "Answers come from the built-in assistant on your own account" : AI.settings.kind === "server" ? "Answers come from Wholewell AI (Claude)" : "Answers come from " + esc(AI.settings.model) + " at " + esc(AI.settings.baseUrl)} and can be wrong. They are not medical advice.</p>
+    <p class="hint" style="margin:0">${AI.settings.kind === "builtin" ? "Answers come from the built-in assistant on your own account" : AI.settings.kind === "server" ? "Answers come from Wholewell AI (" + (AI.serverProvider || "server") + ")" : "Answers come from " + esc(AI.settings.model) + " at " + esc(AI.settings.baseUrl)} and can be wrong. They are not medical advice.</p>
     ${aiSettingsHtml()}
   </div>`;
   return html;
@@ -1500,14 +1500,14 @@ function aiSettingsHtml() {
     <div class="grid2">
       <label>AI provider<select id="aiKind">
         ${AI.sample ? `<option value="builtin" ${S.kind === "builtin" ? "selected" : ""}>Built-in assistant</option>` : ""}
-        ${AI.server ? `<option value="server" ${S.kind === "server" ? "selected" : ""}>Wholewell AI (Claude)</option>` : ""}
+        ${AI.server ? `<option value="server" ${S.kind === "server" ? "selected" : ""}>Wholewell AI (${AI.serverProvider || "server"})</option>` : ""}
         <option value="ollama" ${S.kind === "ollama" ? "selected" : ""}>Ollama on this computer (free, private)</option>
         <option value="openai" ${S.kind === "openai" ? "selected" : ""}>OpenAI-compatible API</option></select></label>
       ${S.kind === "builtin" || S.kind === "server" ? "" : `<label>Server URL<input id="aiBase" value="${esc(S.baseUrl)}" autocomplete="off"></label>
       <label>Model<input id="aiModel" value="${esc(S.model)}" autocomplete="off"></label>
       ${S.kind === "openai" ? `<label>API key (kept in this browser only)<input id="aiKey" type="password" value="${esc(S.apiKey)}" autocomplete="off"></label>` : ""}`}
     </div>
-    ${S.kind === "ollama" ? `<p class="hint">Start Ollama with this site allowed, for example <code>OLLAMA_ORIGINS=* ollama serve</code>, and pull a model with <code>ollama pull ${esc(S.model)}</code>.</p>` : ""}
+    ${S.kind === "ollama" ? `<p class="hint">Ollama runs free on your own computer, so it only works for you, not for other visitors. Start Ollama with this site allowed, for example <code>OLLAMA_ORIGINS=* ollama serve</code>, and pull a model with <code>ollama pull ${esc(S.model)}</code>.</p>` : ""}
     ${S.kind === "openai" ? `<p class="hint">Works with NVIDIA's API, OpenAI, Groq or any OpenAI-compatible server. A key typed here can be read by anyone using this browser, so use a backend for a public site.</p>` : ""}
     <div class="row" style="margin-top:8px"><button class="btn small" type="button" id="aiSave">Save settings</button></div></details>`;
 }
