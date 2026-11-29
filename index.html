@@ -1721,7 +1721,7 @@ function applyGoals() {
   saveProfileForm();
   let n = 0; for (const [k, , cond] of GOALS) if (cond && PROFILE.goals.includes(k) && !state.conditions.has(cond)) { state.conditions.add(cond); n++; }
   toast(n ? `Added ${n} goal${n > 1 ? "s" : ""} to your options` : "Your goals are already included");
-  location.hash = "plan"; setView("plan");
+  setView("plan");
 }
 function saveCheckin() {
   const v = (id) => document.getElementById(id)?.value ?? "";
@@ -2018,7 +2018,7 @@ document.addEventListener("click", (e) => {
   else if (t.id === "saveCheckin") saveCheckin();
   else if (t.id === "runRecs") runRecs();
   else if (t.id === "findResearch") findResearchForProfile();
-  else if (t.id === "goProfile") { location.hash = "profile"; setView("profile"); }
+  else if (t.id === "goProfile") { setView("profile"); }
   else if (t.dataset.lesson) { openLesson = t.dataset.lesson; quizAnswers = {}; render(); document.getElementById("lessonBody")?.scrollIntoView({ block: "start", behavior: "smooth" }); }
   else if (t.id === "closeLesson") { openLesson = null; render(); }
   else if (t.id === "checkQuiz") checkQuiz();
@@ -2026,7 +2026,7 @@ document.addEventListener("click", (e) => {
   else if (t.id === "scoreScreen") scoreScreen();
   else if (t.id === "startExp") startExperiment();
   else if (t.dataset.endExp) { const x = EXPS.find((e) => e.id === t.dataset.endExp); if (x) { x.ended = new Date().toISOString(); persistEng(); render(); } }
-  else if (t.dataset.shareExp) { const x = EXPS.find((e) => e.id === t.dataset.shareExp); if (x) { draftFromExp = x; location.hash = "community"; setView("community"); } }
+  else if (t.dataset.shareExp) { const x = EXPS.find((e) => e.id === t.dataset.shareExp); if (x) { draftFromExp = x; setView("community"); } }
   else if (t.dataset.circle) { circle = t.dataset.circle; render(); }
   else if (t.dataset.react) { const [pid, k] = t.dataset.react.split(":"); const key = pid + ":" + k; MYREACT[key] = !MYREACT[key]; persistEng(); render(); }
   else if (t.id === "postIt") submitPost();
@@ -2042,8 +2042,8 @@ document.addEventListener("click", (e) => {
   else if (t.dataset.cond) { const id = t.dataset.cond; state.conditions.has(id) ? state.conditions.delete(id) : state.conditions.add(id); render(); }
   else if (t.dataset.rmMed) { state.meds.splice(+t.dataset.rmMed, 1); render(); }
   else if (t.dataset.rmSupp) { state.supps.splice(+t.dataset.rmSupp, 1); render(); }
-  else if (t.dataset.view) { location.hash = t.dataset.view; setView(t.dataset.view); }
-  else if (t.dataset.go) { e.preventDefault(); location.hash = t.dataset.go; setView(t.dataset.go); }
+  else if (t.dataset.view) { setView(t.dataset.view); }
+  else if (t.dataset.go) { e.preventDefault(); setView(t.dataset.go); }
   else if (t.id === "copyPlan") copyText(planText());
 });
 $("#medForm").addEventListener("submit", (e) => {
@@ -2063,7 +2063,8 @@ $("#suppForm").addEventListener("submit", (e) => {
 document.addEventListener("input", (e) => { if (e.target.type === "range" && e.target.dataset.out) { const o = document.getElementById(e.target.dataset.out); if (o) o.textContent = e.target.value; } });
 document.addEventListener("change", (e) => { if (e.target.id === "autoRecs") { PROFILE.autoRecs = e.target.checked; persistAll(); } if (e.target.id === "useResearch") AI.useResearch = e.target.checked; if (e.target.id === "aiKind") { AI.settings.kind = e.target.value; if (AI.settings.kind === "ollama") { AI.settings.baseUrl = "http://localhost:11434/v1"; AI.settings.model = AI.settings.model || "llama3.1"; } render(); } });
 document.addEventListener("keydown", (e) => { if (e.target.id === "askInput" && e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); const v = e.target.value; e.target.value = ""; ask(v); } });
-window.addEventListener("hashchange", () => setView(location.hash.slice(1)));
+function cleanUrl() { if (location.hash) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+window.addEventListener("hashchange", () => { if (location.hash) { setView(location.hash.slice(1)); cleanUrl(); } });
 
 /* ---------- Boot ---------- */
 $("#medList").innerHTML = Object.keys(DRUGS).sort().map((n) => `<option value="${esc(n)}"></option>`).join("");
@@ -2071,6 +2072,7 @@ $("#suppList").innerHTML = Object.values(SUPPS).filter((s) => s.aliases.length).
 $("#caseText").value = (mode === "me" ? SAMPLES_ME : SAMPLES)[0];
 parseCase($("#caseText").value);
 setView(location.hash.slice(1));
+cleanUrl();
 maybeAutoTour();
 setTimeout(() => { if (AI.ready) maybeAutoRecs(); else setTimeout(maybeAutoRecs, 1500); }, 1200);
 
