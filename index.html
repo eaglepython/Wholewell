@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d6b59">
-<meta name="description" content="Wholewell: integrative health options with a herb and supplement interaction checker, personal profile, weekly check-ins and AI recommendations. Preview, not for clinical use.">
+<meta name="description" content="Wholewell: integrative health guide with a herb and supplement interaction checker, self-checks, lessons, weekly check-ins, AI recommendations and an evidence-labeled community. Preview, not for clinical use.">
 <title>Wholewell</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -278,6 +278,46 @@ body { background: radial-gradient(1200px 400px at 10% -10%, var(--accent-soft),
 .agent { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; }
 .agent b { display: block; margin-bottom: 2px; }
 .badge-planned { font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; letter-spacing: .06em; color: var(--moderate); }
+/* learn + community */
+.hud { display: flex; flex-wrap: wrap; gap: 10px; }
+.hud .stat { flex: 1 1 140px; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600; border: 1px solid var(--line); color: var(--muted); background: var(--surface); }
+.badge.on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+.badge i { font-style: normal; }
+.quiz { display: flex; flex-direction: column; gap: 10px; }
+.quiz fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0; }
+.quiz legend { font-weight: 600; font-size: 0.9rem; padding: 0 4px; }
+.quiz label { display: flex; gap: 8px; align-items: flex-start; font-size: 0.88rem; padding: 4px 0; cursor: pointer; }
+.quiz input { accent-color: var(--accent); margin-top: 3px; }
+.quiz .right { color: var(--ok); font-weight: 600; } .quiz .wrong { color: var(--major); font-weight: 600; }
+.lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.lesson { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; background: var(--surface); text-align: left; cursor: pointer; }
+.lesson:hover { border-color: var(--accent); }
+.lesson b { font-size: 0.95rem; } .lesson span { font-size: 0.82rem; color: var(--muted); }
+.lesson.done { border-color: var(--ok); }
+.result { border-radius: 10px; padding: 10px 12px; background: var(--sunk); font-size: 0.9rem; }
+.result.pos { background: var(--moderate-bg); } .result.neg { background: var(--ok-bg); }
+.circles { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.circles button { white-space: nowrap; }
+.post { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
+.post .who { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.82rem; color: var(--muted); }
+.post .who b { color: var(--ink); }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--grad); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 0.78rem; flex: none; }
+.ptype { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+.verified { color: var(--accent); font-weight: 700; }
+.post p { margin: 0; font-size: 0.93rem; }
+.exp { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; background: var(--sunk); border-radius: 8px; padding: 8px 10px; font-size: 0.8rem; }
+.exp b { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.herbrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.safe { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 2px 9px; font-size: 0.76rem; font-weight: 600; }
+.safe.green { background: var(--ok-bg); color: var(--ok); } .safe.amber { background: var(--moderate-bg); color: var(--moderate); } .safe.red { background: var(--major-bg); color: var(--major); }
+.reacts { display: flex; flex-wrap: wrap; gap: 6px; }
+.reacts button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.modnote { border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; background: var(--warn-band); color: var(--warn-ink); border: 1px solid var(--warn-line); }
+.composer2 { display: flex; flex-direction: column; gap: 10px; }
+.composer2 textarea, .composer2 input, .composer2 select { border: 1px solid var(--line); background: var(--sunk); border-radius: 8px; padding: 7px 9px; color: var(--ink); min-width: 0; width: 100%; }
+.exp-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; display: flex; flex-direction: column; gap: 4px; }
 /* tour */
 .tour-hole { position: fixed; z-index: 40; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(8,18,14,.62); pointer-events: none; transition: all .2s ease; outline: 2px solid var(--accent); }
 .tour-card { position: fixed; z-index: 41; width: min(340px, calc(100vw - 24px)); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.3); }
@@ -304,7 +344,7 @@ body { background: radial-gradient(1200px 400px at 10% -10%, var(--accent-soft),
         <button type="button" data-mode="clin" aria-pressed="false">For clinicians<span class="lock" id="clinLock" aria-label="locked">&#128274;</span></button>
       </div>
       <button type="button" class="btn small iconbtn" id="tourBtn" aria-label="Take the guided tour"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.5-.7 1v.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".9" fill="currentColor"/></svg>Guide</button>
-      <span class="tag">Preview v0.5 · 5 conditions · 30 supplements</span>
+      <span class="tag">Preview v0.6 · 5 conditions · 30 supplements</span>
     </div>
   </header>
   <dialog class="gate" id="clinGate" aria-labelledby="gateTitle">
@@ -362,6 +402,8 @@ body { background: radial-gradient(1200px 400px at 10% -10%, var(--accent-soft),
         <button class="tab" role="tab" id="tab-interactions" aria-selected="false" data-view="interactions"><span id="tabIxLabel">Interaction check</span><span class="count" id="ixCount">0</span></button>
         <button class="tab" role="tab" id="tab-ask" aria-selected="false" data-view="ask">Ask AI</button>
         <button class="tab" role="tab" id="tab-profile" aria-selected="false" data-view="profile">My profile</button>
+        <button class="tab" role="tab" id="tab-learn" aria-selected="false" data-view="learn">Learn</button>
+        <button class="tab" role="tab" id="tab-community" aria-selected="false" data-view="community">Community</button>
         <button class="tab" role="tab" id="tab-library" aria-selected="false" data-view="library">Trusted resources</button>
         <button class="tab" role="tab" id="tab-method" aria-selected="false" data-view="method">Grades and sources</button>
       </div>
@@ -1314,10 +1356,10 @@ async function ask(q) {
 }
 
 const LABELS = {
-  me: { case: "Tell us about you", analyze: "Show my options", cond: "What you want help with", meds: "Your medicines (brand or generic)", supps: "Supplements, herbs and teas", tabs: ["Your options", "Check my supplements", "About this tool", "My profile", "Trusted resources"], s2: "My dad on warfarin",
+  me: { case: "Tell us about you", analyze: "Show my options", cond: "What you want help with", meds: "Your medicines (brand or generic)", supps: "Supplements, herbs and teas", tabs: ["Your options", "Check my supplements", "About this tool", "My profile", "Trusted resources", "Learn and self-check", "Community"], s2: "My dad on warfarin",
     placeholder: "Describe what's going on in your own words: health problems, the medicines you take, and any supplements, herbs or teas you use or are thinking about.",
     notice: "<strong>For learning, not a diagnosis.</strong> Wholewell gives general information from public health sources and integrative medicine books. It can miss interactions and doesn't know your full health picture. Talk to a doctor or pharmacist before starting, stopping or combining anything. In an emergency, call your local emergency number." },
-  clin: { case: "Patient case", analyze: "Build plan", cond: "Conditions", meds: "Medications", supps: "Supplements taken or considered", tabs: ["Integrative plan", "Interaction check", "Grades and sources", "Patient profile", "Resource library"], s2: "Older adult on warfarin",
+  clin: { case: "Patient case", analyze: "Build plan", cond: "Conditions", meds: "Medications", supps: "Supplements taken or considered", tabs: ["Integrative plan", "Interaction check", "Grades and sources", "Patient profile", "Resource library", "Patient education", "Community"], s2: "Older adult on warfarin",
     placeholder: "Describe the patient: conditions, medications, supplements.",
     notice: "<strong>Preview, not for clinical use.</strong> Plans and interaction flags come from public sources cited inline (NIH NCCIH, NIH Office of Dietary Supplements, FDA, and specialty-society guidelines), not from copyrighted textbooks. Evidence grades are a draft for clinician review. A missing flag does not mean a combination is safe." }
 };
@@ -1325,7 +1367,7 @@ function applyLabels() {
   const L = LABELS[mode];
   $("#lblCase").textContent = L.case; $("#analyze").textContent = L.analyze; $("#lblCond").textContent = L.cond;
   $("#lblMeds").textContent = L.meds; $("#lblSupps").textContent = L.supps; $("#s2btn").textContent = L.s2;
-  $("#tab-plan").textContent = L.tabs[0]; $("#tabIxLabel").textContent = L.tabs[1]; $("#tab-method").textContent = L.tabs[2]; $("#tab-profile").textContent = L.tabs[3]; $("#tab-library").textContent = L.tabs[4]; $("#modeCard").innerHTML = modeCardHtml();
+  $("#tab-plan").textContent = L.tabs[0]; $("#tabIxLabel").textContent = L.tabs[1]; $("#tab-method").textContent = L.tabs[2]; $("#tab-profile").textContent = L.tabs[3]; $("#tab-library").textContent = L.tabs[4]; $("#tab-learn").textContent = L.tabs[5]; $("#tab-community").textContent = L.tabs[6]; $("#modeCard").innerHTML = modeCardHtml();
   $("#caseText").placeholder = L.placeholder; $("#notice").innerHTML = L.notice;
   for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
   { const lk = document.getElementById("clinLock"); if (lk) lk.hidden = clinUnlocked; }
@@ -1355,6 +1397,8 @@ function render() {
   if (view === "ask") { const keep = document.getElementById("askInput")?.value || ""; $("#view").innerHTML = renderAsk(); const ai = document.getElementById("askInput"); if (ai) ai.value = keep; return; }
   if (view === "profile") { $("#view").innerHTML = renderProfile(); return; }
   if (view === "library") { $("#view").innerHTML = renderLibrary(); return; }
+  if (view === "learn") { $("#view").innerHTML = renderLearn(); return; }
+  if (view === "community") { $("#view").innerHTML = renderCommunity(); return; }
   $("#view").innerHTML = (view === "plan" ? dueBar() + profileFlagsCard() : "") + (view === "plan" ? (me ? renderPlanMe() : renderPlan()) : view === "interactions" ? (me ? renderInteractionsMe() : renderInteractions()) : (me ? renderMethodMe() : renderMethod()));
 }
 
@@ -1410,6 +1454,8 @@ const TOURS = {
     { sel: "#tab-interactions", title: "Check my supplements", body: "Every supplement is checked against your medicines and health conditions, with a clear label: avoid, ask your pharmacist, or usually OK." },
     { sel: "#tab-ask", title: "Ask AI", body: "Ask questions in your own words. The assistant uses this page's checked sources and can look up research." },
     { sel: "#tab-profile", title: "Your profile and weekly check-in", body: "Save a few facts like pregnancy or kidney health, then check in weekly. Wholewell personalizes your safety flags and AI recommendations. It stays on this device." },
+    { sel: "#tab-learn", title: "Learn and self-check", body: "Quick self-checks for stress, mood and sleep, plus 2-minute lessons with quizzes. Earn badges and keep your weekly streak." },
+    { sel: "#tab-community", title: "Community", body: "Read what others tried. Every herb in a post gets an evidence label and a safe-to-try badge checked against your own medicines." },
     { sel: "#tab-library", title: "Trusted resources", body: "Hand-picked, reliable places to read more about herbs, supplements and integrative care." },
     { sel: "#tourBtn", title: "That's it", body: "Replay this guide any time from here." }
   ],
@@ -1421,6 +1467,8 @@ const TOURS = {
     { sel: "#tab-interactions", title: "Interaction screen", body: "Herb-drug and herb-condition flags with severity, mechanism, action and source." },
     { sel: "#tab-ask", title: "AI with tools", body: "The assistant calls the page's interaction checker, guidance and profile tools, and can search the literature for meta-analyses and RCTs." },
     { sel: "#tab-profile", title: "Patient profile", body: "Pregnancy, renal, hepatic and peri-operative factors add patient-specific flags. Use no identifiers; data stays in this browser." },
+    { sel: "#tab-learn", title: "Patient education", body: "Validated screeners (GAD-2, PHQ-2) and short lessons you can assign to patients." },
+    { sel: "#tab-community", title: "Community", body: "Structured experience posts with evidence labels, safety badges and pinned clinician answers. Verified clinicians moderate." },
     { sel: "#tab-library", title: "Resource library", body: "Curated evidence databases and clinical references, with the planned curation-agent feeds." },
     { sel: "#tab-method", title: "Grades and sources", body: "How grades are assigned and every source cited." }
   ]
@@ -1683,9 +1731,189 @@ function renderLibrary() {
   return html + renderSourcesList();
 }
 
+/* ---------- Engagement: self-checks, lessons, streaks, experiments ---------- */
+let SELFCHECKS = [], LESSONS_DONE = {}, EXPS = [], MYPOSTS = [], MYREACT = {};
+try { SELFCHECKS = JSON.parse(localStorage.getItem("wholewell-selfchecks") || "[]"); LESSONS_DONE = JSON.parse(localStorage.getItem("wholewell-lessons") || "{}"); EXPS = JSON.parse(localStorage.getItem("wholewell-exps") || "[]"); MYPOSTS = JSON.parse(localStorage.getItem("wholewell-posts") || "[]"); MYREACT = JSON.parse(localStorage.getItem("wholewell-reacts") || "{}"); } catch (e) {}
+function persistEng() { try { localStorage.setItem("wholewell-selfchecks", JSON.stringify(SELFCHECKS.slice(-40))); localStorage.setItem("wholewell-lessons", JSON.stringify(LESSONS_DONE)); localStorage.setItem("wholewell-exps", JSON.stringify(EXPS.slice(-20))); localStorage.setItem("wholewell-posts", JSON.stringify(MYPOSTS.slice(-50))); localStorage.setItem("wholewell-reacts", JSON.stringify(MYREACT)); } catch (e) {} }
+let openLesson = null, quizAnswers = {}, openScreen = null, circle = "all", draftFromExp = null;
+
+const FREQ = [["0", "Not at all"], ["1", "Several days"], ["2", "More than half the days"], ["3", "Nearly every day"]];
+const SCREENS = {
+  gad2: { name: "Stress and worry check", clinName: "GAD-2", desc: "2 questions about the last 2 weeks. A validated screener.", items: ["Feeling nervous, anxious or on edge", "Not being able to stop or control worrying"], cut: 3, cond: "anxiety",
+    pos: "Your answers suggest anxiety may be affecting you. That isn't a diagnosis. A doctor or counselor can do a full check, and the stress options in Wholewell can help alongside care.", neg: "Your answers don't suggest significant anxiety right now." },
+  phq2: { name: "Mood check", clinName: "PHQ-2", desc: "2 questions about the last 2 weeks. A validated screener.", items: ["Little interest or pleasure in doing things", "Feeling down, depressed or hopeless"], cut: 3, cond: null,
+    pos: "Your answers suggest low mood may be affecting you. Please talk with a doctor or counselor; a fuller check (PHQ-9) is the next step. Supplements are not a substitute for care for depression.", neg: "Your answers don't suggest depression right now." },
+  sleep: { name: "Sleep check", clinName: "Sleep quick check", desc: "3 questions. A quick guide, not a validated test.", items: ["Trouble falling or staying asleep", "Feeling unrefreshed when you wake", "Sleepiness that gets in the way of your day"], cut: 4, cond: "insomnia",
+    pos: "Sleep seems to be a real problem. Ask your doctor about CBT for insomnia, the first-choice treatment. Loud snoring or stopping breathing at night needs a check for sleep apnea.", neg: "Your sleep looks OK right now." }
+};
+const LESSONS = [
+  { id: "claims", title: "How to judge a health claim", mins: 2, src: "howick",
+    body: ["The strongest evidence comes from systematic reviews of randomized, blinded trials.", "Single studies, personal stories and expert opinion are weak evidence, however convincing they sound.", "Ask how big the effect is in absolute terms. \"Cuts risk by half\" can mean 2 in 100 becoming 1 in 100.", "Studies that found nothing often go unpublished, so the published record looks better than reality."],
+    quiz: [["Which is the strongest kind of evidence?", ["A friend's story", "A systematic review of randomized trials", "A celebrity endorsement"], 1], ["\"Halves your risk\" could mean risk falling from...", ["2 in 100 to 1 in 100", "50 in 100 to 0", "It always means a big drop"], 0], ["Why can published research look too positive?", ["Negative results often go unpublished", "Scientists exaggerate", "It never does"], 0]] },
+  { id: "label", title: "Reading a supplement label", mins: 2, src: "wisely",
+    body: ["In the US, the FDA does not approve supplements for safety or effectiveness before they are sold.", "Look for an independent quality seal such as USP Verified or NSF Certified. It checks content and purity, not whether the product works.", "\"Proprietary blend\" hides how much of each ingredient you get.", "Bring the bottle, not just the name, to your doctor or pharmacist."],
+    quiz: [["Does the FDA approve supplements before they are sold?", ["Yes, all of them", "No", "Only herbal ones"], 1], ["What does a USP or NSF seal check?", ["That the product works", "Content and purity", "That it's natural"], 1], ["Why is a \"proprietary blend\" a concern?", ["It hides the amount of each ingredient", "It's always unsafe", "It's illegal"], 0]] },
+  { id: "surgery", title: "Herbs and surgery", mins: 2, src: "asa",
+    body: ["Some supplements raise bleeding risk or change how anesthesia works.", "Anesthesiologists ask you to stop many herbal supplements about 2 weeks before surgery.", "Tell your surgical team about every supplement, tea and vitamin, even ones you think don't matter.", "Wholewell's profile has a \"surgery in the next month\" switch that turns on these warnings."],
+    quiz: [["How long before surgery do anesthesiologists usually ask you to stop herbal supplements?", ["The morning of surgery", "About 2 weeks before", "They never ask"], 1], ["Who should know about your supplements before surgery?", ["Only you", "Your whole surgical team", "Only the pharmacist"], 1], ["Which can raise bleeding risk?", ["Ginkgo and fish oil", "Water", "Fiber"], 0]] },
+  { id: "natural", title: "Natural doesn't mean safe", mins: 2, src: "sjw",
+    body: ["St. John's wort weakens many medicines, including some birth control pills, blood thinners and HIV drugs.", "A small number of herbs, such as kava and green tea extract, have caused serious liver injury.", "\"Natural\" products can also contain hidden drugs; the FDA posts warnings about tainted products.", "Check every new product against your medicines before you start it. That's what Wholewell is for."],
+    quiz: [["St. John's wort can make which medicines work less well?", ["Some birth control pills", "None", "Only vitamins"], 0], ["Which has been linked to rare liver injury?", ["Kava", "Chamomile tea", "Psyllium"], 0], ["What should you do before starting a new supplement?", ["Check it against your medicines", "Double the dose", "Nothing, it's natural"], 0]] }
+];
+function weekKey(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10); }
+function streak() {
+  const weeks = new Set(CHECKINS.map((c) => weekKey(c.date)));
+  let n = 0, d = new Date();
+  if (!weeks.has(weekKey(d))) d.setDate(d.getDate() - 7);
+  while (weeks.has(weekKey(d))) { n++; d.setDate(d.getDate() - 7); }
+  return n;
+}
+function safeStack() { return state.supps.some((x) => x.id) && !allFindings().some((f) => f.sev === "major") && !profileFlags().some((f) => f.sev === "major"); }
+function badgeList() {
+  return [
+    ["Evidence detective", "Finish \"How to judge a health claim\"", !!LESSONS_DONE.claims],
+    ["Label reader", "Finish \"Reading a supplement label\"", !!LESSONS_DONE.label],
+    ["Safety first", "Finish all lessons", LESSONS.every((l) => LESSONS_DONE[l.id])],
+    ["Self-aware", "Complete a self-check", SELFCHECKS.length > 0],
+    ["Steady", "3-week check-in streak", streak() >= 3],
+    ["Scientist", "Finish an n-of-1 experiment", EXPS.some((e) => e.ended)],
+    ["Clean stack", "Supplements with no major flags", safeStack()]
+  ];
+}
+function renderLearn() {
+  const me = mode === "me", st = streak(), b = badgeList(), earned = b.filter((x) => x[2]).length;
+  let html = urgentBox();
+  html += `<div class="hud"><div class="stat"><b>${st}</b><span>week check-in streak</span></div><div class="stat"><b>${Object.keys(LESSONS_DONE).length}/${LESSONS.length}</b><span>lessons done</span></div><div class="stat"><b>${earned}/${b.length}</b><span>badges</span></div><div class="stat"><b>${EXPS.filter((e) => !e.ended).length}</b><span>active experiments</span></div></div>`;
+  html += `<div class="cond"><header><h2>${me ? "Quick self-checks" : "Screeners"}</h2><span class="sub">${me ? "Private, saved only on this device" : "Patient-facing; results stay in this browser"}</span></header><section><div class="row">${Object.entries(SCREENS).map(([k, v]) => `<button type="button" class="btn ${openScreen === k ? "primary" : ""}" data-screen="${k}">${esc(me ? v.name : v.clinName)}</button>`).join("")}</div>`;
+  if (openScreen) {
+    const S = SCREENS[openScreen];
+    html += `<p class="hint">${esc(S.desc)} Over the last 2 weeks, how often have you been bothered by:</p><div class="quiz" id="screenForm">${S.items.map((q, i) => `<fieldset><legend>${esc(q)}</legend>${FREQ.map(([v, l]) => `<label><input type="radio" name="sc${i}" value="${v}"> ${esc(l)}</label>`).join("")}</fieldset>`).join("")}</div><div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="scoreScreen">See my result</button></div>`;
+    const last = SELFCHECKS.filter((x) => x.kind === openScreen).at(-1);
+    if (last) { const pos = last.score >= S.cut; html += `<div class="result ${pos ? "pos" : "neg"}" style="margin-top:10px"><strong>Score ${last.score}</strong> (${esc(new Date(last.date).toLocaleDateString())}). ${esc(pos ? S.pos : S.neg)}${pos && S.cond && !state.conditions.has(S.cond) ? ` <button type="button" class="btn small" data-add-cond="${S.cond}">Add ${esc(PLAIN_COND[S.cond].name.toLowerCase())} to my options</button>` : ""}${openScreen === "phq2" ? `<p class="hint">If you are thinking about harming yourself, call or text 988 (US) now, or your local emergency number.</p>` : ""}</div>`; }
+  }
+  html += `</section></div>`;
+  html += `<div class="cond"><header><h2>${me ? "2-minute lessons" : "Patient education modules"}</h2><span class="sub">Finish the quiz to earn a badge</span></header><section><div class="lessons">${LESSONS.map((l) => `<button type="button" class="lesson ${LESSONS_DONE[l.id] ? "done" : ""}" data-lesson="${l.id}"><b>${esc(l.title)}</b><span>${l.mins} min · ${LESSONS_DONE[l.id] ? "Done, " + LESSONS_DONE[l.id] + "/3" : "3-question quiz"}</span></button>`).join("")}</div>`;
+  if (openLesson) {
+    const L = LESSONS.find((x) => x.id === openLesson);
+    html += `<div id="lessonBody" style="margin-top:14px"><h3>${esc(L.title)}</h3><ul>${L.body.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><p class="hint">Source ${cite(L.src)}</p><div class="quiz" style="margin-top:10px">${L.quiz.map(([q, opts, ans], i) => `<fieldset><legend>${i + 1}. ${esc(q)}</legend>${opts.map((o, j) => `<label><input type="radio" name="q${i}" value="${j}" ${quizAnswers[i] === j ? "checked" : ""}> ${esc(o)}</label>`).join("")}${quizAnswers.checked ? `<span class="${quizAnswers[i] === ans ? "right" : "wrong"}">${quizAnswers[i] === ans ? "Correct" : "Answer: " + esc(opts[ans])}</span>` : ""}</fieldset>`).join("")}</div><div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="checkQuiz">Check answers</button><button type="button" class="btn" id="closeLesson">Close</button></div></div>`;
+  }
+  html += `</section></div>`;
+  html += `<div class="cond"><header><h2>Badges</h2><span class="sub">${earned} earned</span></header><section><div class="badges">${b.map(([n, how, on]) => `<span class="badge ${on ? "on" : ""}" title="${esc(how)}"><i aria-hidden="true">${on ? "★" : "☆"}</i>${esc(n)}<span class="sr-only">${on ? "earned" : "not yet: " + esc(how)}</span></span>`).join("")}</div><p class="hint">Badges reward learning and steady habits, never posting volume.</p></section></div>`;
+  html += renderExperiments();
+  return html + renderSourcesList();
+}
+function scoreScreen() {
+  const S = SCREENS[openScreen]; let score = 0, missing = 0;
+  S.items.forEach((_, i) => { const v = document.querySelector(`input[name="sc${i}"]:checked`); if (v) score += +v.value; else missing++; });
+  if (missing) { toast("Answer every question first"); return; }
+  SELFCHECKS.push({ kind: openScreen, score, date: new Date().toISOString() }); persistEng(); render();
+}
+function checkQuiz() {
+  const L = LESSONS.find((x) => x.id === openLesson); let right = 0;
+  L.quiz.forEach((q, i) => { const v = document.querySelector(`input[name="q${i}"]:checked`); quizAnswers[i] = v ? +v.value : -1; if (quizAnswers[i] === q[2]) right++; });
+  quizAnswers.checked = true;
+  if (right >= 2) { const had = LESSONS_DONE[L.id]; LESSONS_DONE[L.id] = Math.max(right, had || 0); persistEng(); toast(had ? `${right}/3 correct` : `${right}/3 correct. Badge progress saved.`); } else toast(`${right}/3 correct. Read it again and retry.`);
+  render();
+}
+/* n-of-1 experiments */
+const METRICS = [["sleep", "Sleep quality"], ["stress", "Stress"], ["energy", "Energy"], ["gut", "Gut comfort"]];
+function avg(a) { const v = a.filter((x) => typeof x === "number" && !isNaN(x)); return v.length ? v.reduce((p, c) => p + c, 0) / v.length : null; }
+function expResult(x) {
+  const before = CHECKINS.filter((c) => c.date < x.start).slice(-2).map((c) => c[x.metric]);
+  const during = CHECKINS.filter((c) => c.date >= x.start && (!x.ended || c.date <= x.ended)).map((c) => c[x.metric]);
+  const b = avg(before), d = avg(during);
+  if (b == null || d == null) return { text: "Needs a check-in before and during the experiment to compare.", b, d };
+  const better = x.metric === "stress" ? d < b : d > b, diff = Math.abs(d - b).toFixed(1);
+  return { text: diff === "0.0" ? "No change so far." : `${better ? "Better" : "Worse"} by ${diff} points on average (${b.toFixed(1)} before, ${d.toFixed(1)} during).`, b, d, better };
+}
+function renderExperiments() {
+  const me = mode === "me";
+  let html = `<div class="cond"><header><h2>${me ? "Try one change: n-of-1 experiment" : "n-of-1 trials"}</h2><span class="sub">Test one change and see if it helps you</span></header><section>
+    <p class="hint" style="margin-top:0">Pick one thing to change for 2 to 4 weeks, keep everything else the same, and do your weekly check-in. Wholewell compares before and during. Check any supplement against your medicines first.</p>
+    <div class="form2"><label>What will you change?<input id="expChange" placeholder="e.g. 20-minute walk after dinner"></label><label>Measure${sel("expMetric", METRICS, "sleep")}</label><label>For${sel("expWeeks", [["2", "2 weeks"], ["3", "3 weeks"], ["4", "4 weeks"]], "3")}</label></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="startExp">Start experiment</button></div></section>`;
+  if (EXPS.length) html += `<section><h3>Your experiments</h3><div style="display:flex;flex-direction:column;gap:8px">${EXPS.slice().reverse().map((x) => { const r = expResult(x), dleft = Math.max(0, x.weeks * 7 - daysSince(x.start)); return `<div class="exp-card"><strong>${esc(x.change)}</strong><span class="hint" style="margin:0">${esc(METRICS.find((m) => m[0] === x.metric)[1])} · started ${esc(new Date(x.start).toLocaleDateString())} · ${x.ended ? "finished" : dleft ? dleft + " days left" : "ready to finish"}</span><span>${esc(r.text)}</span><div class="row">${x.ended ? `<button type="button" class="btn small" data-share-exp="${esc(x.id)}">Share my result</button>` : `<button type="button" class="btn small" data-end-exp="${esc(x.id)}">Finish</button>`}</div></div>`; }).join("")}</div></section>`;
+  return html + `</div>`;
+}
+function startExperiment() {
+  const change = (document.getElementById("expChange")?.value || "").trim();
+  if (!change) { toast("Describe the change first"); return; }
+  const hit = findSupp(change);
+  EXPS.push({ id: "x" + Date.now(), change: change.slice(0, 120), metric: document.getElementById("expMetric").value, weeks: +document.getElementById("expWeeks").value, start: new Date().toISOString() });
+  persistEng();
+  if (hit) { const f = checkSupp(hit, medClasses(), state.conditions); toast(f.some((x) => x.sev === "major") ? `Careful: ${SUPPS[hit].name} has a major flag with your medicines. Ask your doctor first.` : "Experiment started. Check in weekly."); }
+  else toast("Experiment started. Check in weekly.");
+  render();
+}
+
+/* ---------- Community (demo until accounts exist) ---------- */
+const CIRCLES = [["all", "All"], ["sleep", "Sleep"], ["stress", "Stress and mood"], ["heart", "Heart and blood pressure"], ["sugar", "Blood sugar"], ["gut", "Gut health"], ["aging", "Healthy aging"]];
+const SEED_POSTS = [
+  { id: "p1", circle: "heart", type: "Experience", author: "Sample member", initials: "SM", ago: "2 days ago", body: "Switched to a potassium salt substitute after reading about the big salt substitute trial. My doctor checked my labs first because I take lisinopril, and said to recheck in a month.", herbs: ["potassium"], exp: { tried: "Salt substitute", weeks: 6, effect: 4, side: "None", told: "Yes" }, helpful: 31, same: 8, ask: 2 },
+  { id: "p2", circle: "stress", type: "Question", author: "Sample member", initials: "JR", ago: "5 hours ago", body: "Is ashwagandha OK to take with thyroid medicine? A friend swears by it for stress.", herbs: ["ashwagandha"], helpful: 12, same: 15, ask: 9,
+    reply: { author: "Sample clinician, PharmD", verified: true, body: "Ashwagandha can change thyroid hormone levels and has rare reports of liver injury. With thyroid medicine, ask your prescriber first and plan a thyroid blood test if you start it." } },
+  { id: "p3", circle: "sleep", type: "Experience", author: "Sample member", initials: "AL", ago: "1 week ago", body: "Did the 3-week n-of-1 experiment: no screens after 10 pm plus a fixed wake time. Sleep quality went from 2 to 3.5 on my check-ins. Didn't need anything else.", herbs: [], exp: { tried: "Fixed wake time, no late screens", weeks: 3, effect: 4, side: "None", told: "Not needed" }, helpful: 54, same: 22, ask: 0 },
+  { id: "p4", circle: "gut", type: "Tip", author: "Sample member", initials: "KT", ago: "3 days ago", body: "If peppermint oil gives you heartburn, ask about the enteric-coated kind. It made the difference for my IBS cramps.", herbs: ["peppermint"], helpful: 40, same: 17, ask: 1 },
+  { id: "p5", circle: "sugar", type: "Research share", author: "Sample member", initials: "DM", ago: "4 days ago", body: "Found a recent meta-analysis on berberine and blood sugar. Looks promising but trials are small and products vary. Anyone discussed it with their diabetes team?", herbs: ["berberine"], helpful: 22, same: 5, ask: 6 },
+  { id: "p6", circle: "aging", type: "Clinician answer", author: "Sample clinician, MD", initials: "MD", verified: true, pinned: true, ago: "This week", body: "Before any surgery, bring your supplement bottles to your pre-op visit. Fish oil, ginkgo, garlic and several others are usually stopped about 2 weeks ahead.", herbs: ["fishoil", "ginkgo", "garlic"], helpful: 88, same: 0, ask: 0 }
+];
+function suppGrade(id) { let best = null; const order = { A: 0, B: 1, C: 2, I: 3 }; for (const c of CONDITIONS) for (const a of c.addons) if (a.supp === id && (best == null || order[a.grade] < order[best])) best = a.grade; return best; }
+function safeFor(id) {
+  const f = checkSupp(id, medClasses(), state.conditions).map((x) => x.sev).concat(P_RULES.filter((r) => r.when(PROFILE) && r.supps !== "*" && r.supps.includes(id)).map((r) => r.sev));
+  if (f.includes("major")) return ["red", "Not for you without your doctor"];
+  if (f.includes("moderate")) return ["amber", "Ask your pharmacist first"];
+  return ["green", state.meds.length ? "No flags with your medicines" : "No flags (add your medicines)"];
+}
+const MOD_RULES = [
+  [/\b(suicid|kill myself|end my life|self[- ]harm|overdos)/i, "crisis", "If you're thinking about harming yourself, call or text 988 (US) or your local emergency number now. A moderator will be alerted."],
+  [/\b(chest pain|can'?t breathe|stroke|fainted)\b/i, "urgent", "This sounds urgent. Call your local emergency number instead of posting."],
+  [/\b(cure[sd]?|miracle|guaranteed)\b/i, "claim", "Please avoid words like \"cure\" or \"miracle\". Describe what you noticed instead."],
+  [/\b\d+(\.\d+)?\s?(mg|mcg|g|iu|ml)\b/i, "dose", "Please leave out doses. What's right depends on the person; the community doesn't share doses."],
+  [/(https?:\/\/|www\.|\bbuy\b|discount|promo code|\bdm me\b)/i, "selling", "Links and selling aren't allowed in posts."]
+];
+function moderate(text) { return MOD_RULES.filter(([re]) => re.test(text)).map(([, k, msg]) => ({ k, msg })); }
+function herbsIn(text) { const ids = new Set(); for (const [a, id] of SUPP_INDEX) if (aliasRegex(a).test(text)) ids.add(id); return [...ids]; }
+function postHtml(p, mine) {
+  const pid = p.id;
+  const r = (k, label, n) => { const on = !!MYREACT[pid + ":" + k]; return `<button type="button" class="btn small" data-react="${esc(pid)}:${k}" aria-pressed="${on}">${label} ${n + (on ? 1 : 0)}</button>`; };
+  return `<article class="post"><div class="who"><span class="avatar" aria-hidden="true">${esc(p.initials || "Me")}</span><b>${esc(p.author)}</b>${p.verified ? `<span class="verified" title="Verified clinician">✓ Verified</span>` : ""}<span class="ptype">${esc(p.type)}</span><span>${esc((CIRCLES.find((c) => c[0] === p.circle) || ["", ""])[1])}</span><span>${esc(p.ago || new Date(p.date).toLocaleDateString())}</span>${p.pinned ? `<span class="ptype">Pinned</span>` : ""}${mine ? `<span class="ptype">Only you see this</span>` : ""}</div>
+    <p>${esc(p.body)}</p>
+    ${p.exp ? `<div class="exp"><div><b>Tried</b>${esc(p.exp.tried)}</div><div><b>For</b>${esc(p.exp.weeks)} weeks</div><div><b>Effect</b>${"●".repeat(p.exp.effect)}${"○".repeat(5 - p.exp.effect)}</div><div><b>Side effects</b>${esc(p.exp.side)}</div><div><b>Told doctor</b>${esc(p.exp.told)}</div></div>` : ""}
+    ${p.herbs.length ? `<div class="herbrow">${p.herbs.map((id) => { const g = suppGrade(id), [lvl, why] = safeFor(id); return `<span class="pill na">${esc(SUPPS[id].name)}${g ? ` · evidence ${esc(mode === "me" ? PLAIN_GRADE[g][0] : g)}` : ""}</span><span class="safe ${lvl}" title="${esc(why)}">${lvl === "green" ? "✓" : "!"} ${esc(why)}</span>`; }).join("")}</div>` : ""}
+    ${p.reply ? `<div class="exp" style="grid-template-columns:1fr"><div><b>${esc(p.reply.author)}${p.reply.verified ? " ✓" : ""}</b>${esc(p.reply.body)}</div></div>` : ""}
+    <div class="reacts">${r("helpful", "Helpful", p.helpful || 0)}${r("same", "Same for me", p.same || 0)}${r("ask", "Ask a pro", p.ask || 0)}</div></article>`;
+}
+function renderCommunity() {
+  const me = mode === "me";
+  let html = `<div class="modnote"><strong>Preview community.</strong> These are sample posts that show how the community will work. Real posting opens when accounts launch; until then, anything you write stays only on this device.</div>`;
+  html += `<div class="circles" role="tablist" aria-label="Circles">${CIRCLES.map(([k, l]) => `<button type="button" class="btn small ${circle === k ? "primary" : ""}" data-circle="${k}">${esc(l)}</button>`).join("")}</div>`;
+  const pre = draftFromExp; draftFromExp = null;
+  const r = pre ? expResult(pre) : null;
+  html += `<div class="cond"><header><h2>${me ? "Share with the community" : "New post"}</h2><span class="sub">Every herb you mention is labeled and checked for readers</span></header><section class="composer2">
+    <div class="form2"><label>Type${sel("postType", [["Experience", "My experience"], ["Question", "Question"], ["Tip", "Tip"], ["Research share", "Research share"]], pre ? "Experience" : "Question")}</label><label>Circle${sel("postCircle", CIRCLES.slice(1), circle === "all" ? "sleep" : circle)}</label></div>
+    <textarea id="postBody" rows="3" placeholder="${me ? "What did you try, or what do you want to ask?" : "Share a case pearl or question (no identifiers)"}">${pre ? esc(`I tried: ${pre.change}. ${r.text}`) : ""}</textarea>
+    <div class="form2"><label>Effect if you tried something (1 to 5)${sel("postEffect", [["", "Not applicable"], ["1", "1 worse"], ["2", "2"], ["3", "3 no change"], ["4", "4"], ["5", "5 much better"]], pre ? (r.better ? "4" : "3") : "")}</label><label>Told your doctor?${sel("postTold", [["", "Not applicable"], ["Yes", "Yes"], ["No", "No"]], "")}</label></div>
+    <div id="modBox"></div>
+    <div class="row"><button type="button" class="btn primary" id="postIt">Post</button><span class="hint" style="margin:0">No doses, no links, no \"cure\" claims. Be kind.</span></div></section></div>`;
+  const posts = [...MYPOSTS.map((p) => [p, true]), ...SEED_POSTS.map((p) => [p, false])].filter(([p]) => circle === "all" || p.circle === circle).sort((a, b) => (b[0].pinned ? 1 : 0) - (a[0].pinned ? 1 : 0));
+  html += posts.length ? posts.map(([p, mine]) => postHtml(p, mine)).join("") : `<div class="empty">No posts in this circle yet.</div>`;
+  html += `<p class="hint">Safe-to-try badges use your medicines and profile on this device. A green badge means this app's rules found no flag, not that something is proven safe or right for you.</p>`;
+  return html;
+}
+function submitPost() {
+  const body = (document.getElementById("postBody")?.value || "").trim();
+  if (body.length < 8) { toast("Write a little more first"); return; }
+  const issues = moderate(body), box = document.getElementById("modBox");
+  if (issues.length) { box.innerHTML = issues.map((i) => `<div class="modnote" role="alert">${esc(i.msg)}</div>`).join(""); if (issues.some((i) => i.k === "crisis" || i.k === "urgent")) return; if (issues.some((i) => i.k !== "crisis")) return; }
+  const type = document.getElementById("postType").value, eff = document.getElementById("postEffect").value, told = document.getElementById("postTold").value;
+  MYPOSTS.unshift({ id: "m" + Date.now(), circle: document.getElementById("postCircle").value, type, author: PROFILE.name || "You", initials: (PROFILE.name || "Me").slice(0, 2).toUpperCase(), date: new Date().toISOString(), body: body.slice(0, 1200), herbs: herbsIn(body),
+    exp: type === "Experience" && eff ? { tried: body.slice(0, 60) + (body.length > 60 ? "…" : ""), weeks: "-", effect: +eff, side: "Not stated", told: told || "Not stated" } : null, helpful: 0, same: 0, ask: 0 });
+  persistEng(); toast("Saved on this device. It will post when the community opens."); render();
+}
+
 /* ---------- Events ---------- */
 document.getElementById("gateForm").addEventListener("submit", (e) => { e.preventDefault(); tryUnlock(); });
-function setView(v) { view = ["plan", "interactions", "ask", "profile", "library", "method"].includes(v) ? v : "plan"; render(); }
+function setView(v) { view = ["plan", "interactions", "ask", "profile", "learn", "community", "library", "method"].includes(v) ? v : "plan"; render(); }
 document.addEventListener("click", (e) => {
   const t = e.target.closest("button, a");
   if (!t) return;
@@ -1701,6 +1929,18 @@ document.addEventListener("click", (e) => {
   else if (t.id === "runRecs") runRecs();
   else if (t.id === "findResearch") findResearchForProfile();
   else if (t.id === "goProfile") { location.hash = "profile"; setView("profile"); }
+  else if (t.dataset.lesson) { openLesson = t.dataset.lesson; quizAnswers = {}; render(); document.getElementById("lessonBody")?.scrollIntoView({ block: "start", behavior: "smooth" }); }
+  else if (t.id === "closeLesson") { openLesson = null; render(); }
+  else if (t.id === "checkQuiz") checkQuiz();
+  else if (t.dataset.screen) { openScreen = t.dataset.screen; render(); }
+  else if (t.id === "scoreScreen") scoreScreen();
+  else if (t.id === "startExp") startExperiment();
+  else if (t.dataset.endExp) { const x = EXPS.find((e) => e.id === t.dataset.endExp); if (x) { x.ended = new Date().toISOString(); persistEng(); render(); } }
+  else if (t.dataset.shareExp) { const x = EXPS.find((e) => e.id === t.dataset.shareExp); if (x) { draftFromExp = x; location.hash = "community"; setView("community"); } }
+  else if (t.dataset.circle) { circle = t.dataset.circle; render(); }
+  else if (t.dataset.react) { const [pid, k] = t.dataset.react.split(":"); const key = pid + ":" + k; MYREACT[key] = !MYREACT[key]; persistEng(); render(); }
+  else if (t.id === "postIt") submitPost();
+  else if (t.dataset.addCond) { state.conditions.add(t.dataset.addCond); toast("Added to your options"); render(); }
   else if (t.dataset.ask) ask(t.dataset.ask);
   else if (t.id === "sendAsk") { const v = $("#askInput").value; $("#askInput").value = ""; ask(v); }
   else if (t.id === "stopAsk") AI.ctl?.abort();
