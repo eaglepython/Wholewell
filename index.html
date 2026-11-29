@@ -481,6 +481,16 @@ dialog.onb p { color: var(--muted); margin: 0 0 14px; }
 
 #onbTitle:focus { outline: none; }
 .dq small { font-weight: 400; color: var(--muted); }
+
+/* ===== steady on mobile: no page sideways drift, no bouncing tab bar ===== */
+html, body { overflow-x: clip; overscroll-behavior-x: none; }
+.tabs, .circles, .tablewrap, .suggest { overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.tabs::-webkit-scrollbar, .circles::-webkit-scrollbar, .tablewrap::-webkit-scrollbar { display: none; height: 0; }
+.tabs { touch-action: pan-x pan-y; flex-wrap: nowrap; min-height: 46px; align-items: stretch; }
+.tab { flex: 0 0 auto; }
+#view { min-height: 70svh; overflow-anchor: auto; }
+@media (max-width: 880px) { .tabs { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@media (prefers-reduced-motion: no-preference) { .finding, .cond { animation: none; } }
 </style>
 </head>
 <body>
@@ -1320,7 +1330,7 @@ function renderMethodMe() {
 /* ---------- Ask AI: built-in host assistant (sample capability + optional research connector), or Ollama / any OpenAI-compatible API ---------- */
 const AI = { sample: null, mcp: null, tools: false, research: false, useResearch: true, turns: [], busy: false, ctl: null, status: "", ready: false, unavailable: "", settings: { kind: "builtin", baseUrl: "http://localhost:11434/v1", model: "llama3.1", apiKey: "" } };
 try { const saved = JSON.parse(localStorage.getItem("wholewell-ai") || "null"); if (saved && typeof saved === "object") Object.assign(AI.settings, saved); } catch (e) {}
-function aiUsable() { return AI.settings.kind === "builtin" ? !!AI.sample : !!(AI.settings.baseUrl && AI.settings.model); }
+function aiUsable() { const k = AI.settings.kind; return k === "builtin" ? !!AI.sample : k === "server" ? !!AI.server : !!(AI.settings.baseUrl && AI.settings.model); }
 const RESEARCH_SERVER = "FastTrack Connector";
 (async () => {
   try {
@@ -1331,8 +1341,13 @@ const RESEARCH_SERVER = "FastTrack Connector";
     else AI.unavailable = "No built-in assistant here.";
     if (m) { try { const lt = await m.listTools(RESEARCH_SERVER); AI.research = (lt.servers || []).some((x) => x.server === RESEARCH_SERVER); } catch (e) { AI.research = false; } }
   } catch (e) { AI.unavailable = "No built-in assistant here."; }
-  if (!AI.sample && AI.settings.kind === "builtin") AI.settings.kind = "ollama";
+  if (!AI.sample && location.protocol.startsWith("http")) {
+    try { const r = await fetch("/api/chat", { cache: "no-store" }); const j = r.ok ? await r.json() : null; AI.server = !!j?.configured; AI.serverDeployed = !!j?.ok; } catch (e) { AI.server = false; }
+  }
+  if (!AI.sample && AI.settings.kind === "builtin") AI.settings.kind = AI.server ? "server" : "ollama";
+  if (AI.settings.kind === "server" && !AI.server && !AI.sample) AI.settings.kind = "ollama";
   AI.ready = true;
+  if (typeof maybeAutoRecs === "function" && AI.server) setTimeout(maybeAutoRecs, 300);
   if (view === "ask") render();
 })();
 
@@ -1474,7 +1489,7 @@ function renderAsk() {
       ${AI.research && AI.settings.kind === "builtin" ? `<label><input type="checkbox" id="useResearch" ${AI.useResearch ? "checked" : ""}> Search recent research papers</label>` : `<span class="hint" style="margin:0">${AI.settings.kind === "builtin" ? "Research search needs the FastTrack connector." : "Research search is available with the built-in assistant."}</span>`}
       <div class="row">${AI.turns.length ? `<button class="btn small" type="button" id="clearChat">Clear</button>` : ""}${AI.busy ? `<button class="btn" type="button" id="stopAsk">Stop</button>` : `<button class="btn primary" type="button" id="sendAsk" ${aiUsable() ? "" : "disabled"}>Ask</button>`}</div>
     </div>
-    <p class="hint" style="margin:0">${AI.settings.kind === "builtin" ? "Answers come from the built-in assistant on your own account" : "Answers come from " + esc(AI.settings.model) + " at " + esc(AI.settings.baseUrl)} and can be wrong. They are not medical advice.</p>
+    <p class="hint" style="margin:0">${AI.settings.kind === "builtin" ? "Answers come from the built-in assistant on your own account" : AI.settings.kind === "server" ? "Answers come from Wholewell AI (Claude)" : "Answers come from " + esc(AI.settings.model) + " at " + esc(AI.settings.baseUrl)} and can be wrong. They are not medical advice.</p>
     ${aiSettingsHtml()}
   </div>`;
   return html;
@@ -1485,9 +1500,10 @@ function aiSettingsHtml() {
     <div class="grid2">
       <label>AI provider<select id="aiKind">
         ${AI.sample ? `<option value="builtin" ${S.kind === "builtin" ? "selected" : ""}>Built-in assistant</option>` : ""}
+        ${AI.server ? `<option value="server" ${S.kind === "server" ? "selected" : ""}>Wholewell AI (Claude)</option>` : ""}
         <option value="ollama" ${S.kind === "ollama" ? "selected" : ""}>Ollama on this computer (free, private)</option>
         <option value="openai" ${S.kind === "openai" ? "selected" : ""}>OpenAI-compatible API</option></select></label>
-      ${S.kind === "builtin" ? "" : `<label>Server URL<input id="aiBase" value="${esc(S.baseUrl)}" autocomplete="off"></label>
+      ${S.kind === "builtin" || S.kind === "server" ? "" : `<label>Server URL<input id="aiBase" value="${esc(S.baseUrl)}" autocomplete="off"></label>
       <label>Model<input id="aiModel" value="${esc(S.model)}" autocomplete="off"></label>
       ${S.kind === "openai" ? `<label>API key (kept in this browser only)<input id="aiKey" type="password" value="${esc(S.apiKey)}" autocomplete="off"></label>` : ""}`}
     </div>
@@ -1507,6 +1523,17 @@ function saveAiSettings() {
 }
 async function chatCompletion(messages, signal) {
   const S = AI.settings;
+  if (S.kind === "server") {
+    const system = messages.filter((m) => m.role === "system").map((m) => m.content).join("\n\n");
+    const rest = messages.filter((m) => m.role !== "system");
+    let r;
+    try { r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ system, messages: rest }), signal }); }
+    catch (e) { if (e?.name === "AbortError") throw { code: "cancelled" }; throw { code: "network" }; }
+    const j = await r.json().catch(() => ({}));
+    if (j.error) throw { code: { not_configured: "server_off", rate_limited: "rate_limited", refused: "refused", prompt_too_large: "prompt_too_large", empty_completion: "empty_completion" }[j.error] || "server_err" };
+    if (!r.ok || !j.text) throw { code: "server_err" };
+    return j.text;
+  }
   const headers = { "Content-Type": "application/json" };
   if (S.apiKey) headers.Authorization = "Bearer " + S.apiKey;
   let r;
@@ -1518,7 +1545,7 @@ async function chatCompletion(messages, signal) {
   if (!text) throw { code: "empty_completion" };
   return text;
 }
-const ERR_COPY = { network: "Couldn't reach the AI server. If you use Ollama, check that it's running and allows this site (OLLAMA_ORIGINS). Pages hosted inside some apps can't reach other servers.", http: "The AI server returned an error. Check the model name and key in AI settings.", not_granted: "The assistant needs your permission. Reload the page to be asked again.", sampling_disabled: "The built-in assistant isn't available for this account.", rate_limited: "You've hit a usage limit. Try again a bit later.", session_expired: "Please sign in again.", refused: "The assistant declined to answer that. Try rephrasing.", empty_completion: "No answer came back. Try a shorter question.", prompt_too_large: "That was too long. Clear the chat and ask again.", tools_unavailable: "Tools aren't available in this view." };
+const ERR_COPY = { network: "Couldn't reach the AI server. If you use Ollama, check that it's running and allows this site (OLLAMA_ORIGINS). Pages hosted inside some apps can't reach other servers.", http: "The AI server returned an error. Check the model name and key in AI settings.", not_granted: "The assistant needs your permission. Reload the page to be asked again.", sampling_disabled: "The built-in assistant isn't available for this account.", rate_limited: "You've hit a usage limit. Try again a bit later.", session_expired: "Please sign in again.", refused: "The assistant declined to answer that. Try rephrasing.", empty_completion: "No answer came back. Try a shorter question.", prompt_too_large: "That was too long. Clear the chat and ask again.", tools_unavailable: "Tools aren't available in this view.", server_off: "Wholewell AI isn't switched on for this site yet.", server_err: "Wholewell AI had a problem answering. Try again in a moment." };
 async function ask(q) {
   q = String(q || "").trim();
   if (!q || AI.busy || !aiUsable()) return;
@@ -2058,7 +2085,7 @@ async function runRecs(auto) {
   const ctl = new AbortController(); AI.ctl = ctl;
   try {
     const text = await aiOnce(recPrompt(), PROFILE.recFreq === "daily" ? "Please give my recommendations for today." : "Please give my recommendations for this week.", ctl.signal);
-    RECS.push({ date: new Date().toISOString(), text, by: AI.settings.kind === "builtin" ? "Built-in assistant" : AI.settings.model });
+    RECS.push({ date: new Date().toISOString(), text, by: AI.settings.kind === "builtin" ? "Built-in assistant" : AI.settings.kind === "server" ? "Wholewell AI" : AI.settings.model });
     persistAll(); if (!auto) toast("Recommendations updated");
   } catch (e) { toast(ERR_COPY[e?.code] || "Couldn't reach the AI. Try again."); }
   finally { AI.busy = false; AI.ctl = null; render(); }
@@ -2309,7 +2336,24 @@ function submitPost() {
 
 /* ---------- Events ---------- */
 document.getElementById("gateForm").addEventListener("submit", (e) => { e.preventDefault(); tryUnlock(); });
-function setView(v) { view = ["plan", "interactions", "ask", "profile", "learn", "community", "library", "method"].includes(v) ? v : "plan"; render(); }
+function setView(v) {
+  const prev = view;
+  view = ["plan", "interactions", "ask", "profile", "learn", "community", "library", "method"].includes(v) ? v : "plan";
+  const tabs = document.querySelector(".tabs");
+  // Keep the page steady: if the tab bar is stuck at the top, start the new tab right under it instead of jumping.
+  const stuckTop = tabs ? tabs.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(tabs).top) || 0) : 0;
+  const wasStuck = tabs && window.scrollY > stuckTop;
+  render();
+  if (prev !== view && wasStuck) window.scrollTo({ top: stuckTop, behavior: "instant" });
+  keepTabVisible();
+}
+function keepTabVisible() {
+  const tabs = document.querySelector(".tabs"), on = tabs?.querySelector('[aria-selected="true"]');
+  if (!tabs || !on) return;
+  const l = on.offsetLeft - tabs.offsetLeft, r = l + on.offsetWidth, pad = 24;
+  if (l - pad < tabs.scrollLeft) tabs.scrollTo({ left: Math.max(0, l - pad), behavior: "smooth" });
+  else if (r + pad > tabs.scrollLeft + tabs.clientWidth) tabs.scrollTo({ left: r + pad - tabs.clientWidth, behavior: "smooth" });
+}
 document.addEventListener("click", (e) => {
   const t = e.target.closest("button, a");
   if (!t) return;
