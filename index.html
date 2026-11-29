@@ -524,6 +524,68 @@ details.sym[open] > summary::after { transform: rotate(-135deg); top: 24px; }
 .digest .tries a { color: var(--ink); text-decoration: none; }
 .digest .tries a:hover { text-decoration: underline; }
 @media (max-width: 880px) { .tab, .btn, .chip, .gtile { min-height: 40px; } }
+/* ---- v18: premium header ---- */
+header.top { padding: 6px 0 14px; }
+.mark { width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(145deg, #1a56d6 0%, #2f7bf5 55%, #59a8ff 100%); box-shadow: 0 6px 16px rgba(37, 99, 235, .28), inset 0 1px 0 rgba(255,255,255,.25); }
+.mark svg { width: 26px; height: 26px; }
+.brand { gap: 12px; }
+.brandtext h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+.brandtext h1 span { color: var(--accent); }
+.brandtext .tagline { font-size: .8rem; color: var(--muted); font-weight: 500; letter-spacing: .01em; }
+.hicons { display: flex; gap: 8px; }
+.hicons .btn { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 12px; }
+.hicons .btn .lbl { display: none; }
+.hicons svg { width: 18px; height: 18px; }
+.modeswitch { padding: 4px; background: var(--sunk); border-color: transparent; box-shadow: inset 0 1px 2px rgba(20,40,80,.06); }
+.modeswitch button { padding: 7px 16px; font-size: .88rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.modeswitch button[aria-pressed="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 2px rgba(20,40,80,.08), 0 4px 12px rgba(30,70,140,.10); }
+.modeswitch .lock { display: inline-flex; margin: 0; font-size: inherit; opacity: .7; }
+.modeswitch .lock svg { width: 12px; height: 12px; }
+@media (max-width: 600px) {
+  header.top { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
+  .topright { display: contents; }
+  .hicons { grid-column: 2; grid-row: 1; }
+  .modeswitch { grid-column: 1 / -1; grid-row: 2; width: 100%; box-sizing: border-box; }
+  .modeswitch button { flex: 1; min-height: 38px; }
+  .brandtext .tagline { display: block; font-size: .74rem; }
+  .brandtext h1 { font-size: 1.3rem; }
+}
+/* ---- v18: Today ---- */
+.todayhead .tdh { display: flex; gap: 16px; align-items: center; }
+.todayhead h2 { margin: 0; font-size: 1.15rem; }
+.tdring { position: relative; width: 72px; height: 72px; flex: none; }
+.tdring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.2rem; }
+.tdring b small { font-size: .7rem; color: var(--muted); font-weight: 600; }
+.ring { width: 72px; height: 72px; transform: rotate(-90deg); }
+.ring .rbg { fill: none; stroke: var(--sunk); stroke-width: 7; }
+.ring .rfg { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset .5s ease; }
+.week { display: flex; gap: 6px; align-items: flex-end; }
+.week span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.week i { display: block; width: 14px; height: 28px; border-radius: 7px; background: linear-gradient(to top, var(--accent) var(--h), var(--sunk) var(--h)); }
+.week em { font-style: normal; font-size: .68rem; color: var(--muted); }
+.todayhead .aiask { padding: 0 16px 14px; margin: 0; }
+.habits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+@media (max-width: 720px) { .habits { grid-template-columns: 1fr; } }
+.habit .hl { margin: 6px 0 4px; font-weight: 600; font-size: .9rem; }
+.counter { display: flex; align-items: center; gap: 10px; }
+.counter b { font-size: 1.3rem; min-width: 1.4em; text-align: center; }
+.counter span { color: var(--muted); font-size: .85rem; flex: 1; }
+.counter .btn { width: 38px; height: 38px; padding: 0; justify-content: center; font-size: 1.1rem; border-radius: 12px; }
+.dots { display: flex; gap: 4px; margin: 6px 0 4px; }
+.dots i { flex: 1; height: 6px; border-radius: 3px; background: var(--sunk); }
+.dots i.on { background: var(--accent); }
+.habit .checks { display: grid; gap: 6px; margin-top: 8px; }
+.habit .checks label { display: flex; gap: 8px; align-items: center; font-size: .9rem; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { flex: 1; min-width: 44px; min-height: 40px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.seg button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #fff); }
+.mini { margin-top: 10px; } .mini summary { cursor: pointer; }
+.mini ol { margin: 6px 0; padding-left: 20px; }
+.breath { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.breathbtn { width: 112px; height: 112px; border-radius: 50%; border: 1px solid var(--line); background: var(--sunk); display: grid; place-items: center; cursor: pointer; padding: 0; }
+#breathDot { display: block; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #8cc2ff, var(--accent)); transform: scale(.55); opacity: .9; }
+.fl { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 600; margin-top: 8px; }
+.fl textarea, .fl input { font: inherit; font-size: 16px; font-weight: 400; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--sunk); color: var(--ink); resize: vertical; }
 </style>
 </head>
 <body>
@@ -531,16 +593,16 @@ details.sym[open] > summary::after { transform: rotate(-135deg); top: 24px; }
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <div class="mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 20 20"><path d="M7.5 2.5h5v5h5v5h-5v5h-5v-5h-5v-5h5z" fill="#ffffff"/><circle cx="15.6" cy="4.4" r="2.6" fill="#e53935" stroke="#ffffff" stroke-width="1.2"/></svg></div>
-      <div class="brandtext"><h1>Wholewell</h1><span class="tagline">Integrative health, checked for safety</span></div>
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="12.6" y="6" width="6.8" height="20" rx="3" fill="#fff"/><rect x="6" y="12.6" width="20" height="6.8" rx="3" fill="#fff"/><path d="M20.5 4.5c4.6-.4 7.4 2.3 7 7-4.6.4-7.4-2.3-7-7z" fill="#bfe8ff"/></svg></div>
+      <div class="brandtext"><h1>Whole<span>well</span></h1><span class="tagline">Integrative medicine at your fingertips</span></div>
     </div>
     <div class="topright">
       <div class="modeswitch" role="group" aria-label="Who is using this">
         <button type="button" data-mode="me" aria-pressed="true">For me</button>
-        <button type="button" data-mode="clin" aria-pressed="false">For clinicians<span class="lock" id="clinLock" aria-label="locked">&#128274;</span></button>
+        <button type="button" data-mode="clin" aria-pressed="false">For clinicians<span class="lock" id="clinLock" aria-label="locked"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="2" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></button>
       </div>
-      <button type="button" class="btn small iconbtn" id="tourBtn" aria-label="Take the guided tour"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.5-.7 1v.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".9" fill="currentColor"/></svg><span class="lbl">Guide</span></button>
-      <span class="tag">Preview v0.6 · 5 conditions · 30 supplements</span>
+      <div class="hicons"><button type="button" class="btn small iconbtn" id="tourBtn" aria-label="Take the guided tour"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.5-.7 1v.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".9" fill="currentColor"/></svg><span class="lbl">Guide</span></button><button type="button" class="btn small iconbtn" data-go="profile" aria-label="My profile"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.8 14c.6-2.7 2.7-4.2 5.2-4.2s4.6 1.5 5.2 4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+      <span class="tag">Preview v0.7 · 17 symptoms · 14 monographs</span>
     </div>
   </header>
   <dialog class="gate" id="clinGate" aria-labelledby="gateTitle">
@@ -601,6 +663,7 @@ details.sym[open] > summary::after { transform: rotate(-135deg); top: 24px; }
     <main class="out" id="out">
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="tab-plan" aria-selected="true" data-view="plan">Integrative plan</button>
+        <button class="tab" role="tab" id="tab-today" aria-selected="false" data-view="today">Today</button>
         <button class="tab" role="tab" id="tab-symptoms" aria-selected="false" data-view="symptoms">Symptoms</button>
         <button class="tab" role="tab" id="tab-pharm" aria-selected="false" data-view="pharm">Herbs</button>
         <button class="tab" role="tab" id="tab-interactions" aria-selected="false" data-view="interactions"><span id="tabIxLabel">Interaction check</span><span class="count" id="ixCount">0</span></button>
@@ -1513,7 +1576,7 @@ function glanceCard() {
     ["symptoms", "sym", me ? "Symptoms" : "Signs", syms ? syms + " matched" : SYMPTOMS.length + " topics"],
     ["interactions", "safe", me ? "Safety check" : "Interactions", flagged ? flagged + " to review" : f.length ? "Nothing major" : "Add what you take"],
     ["ask", "ai", "Wholewell AI", aiUsable() ? (me ? "Ask anything" : "Case copilot") : "Switch on"],
-    ["learn", "learn", me ? "Learn" : "Education", "New research daily"]
+    ["today", "learn", me ? "Your day" : "Habits", (() => { const n = habitScore(hToday()); return n ? n + " of 8 habits done" : "Food, move, mind"; })()]
   ];
   return `<nav class="glance" aria-label="${me ? "Integrative medicine at a glance" : "Quick access"}">${tiles.map(([v, ic, t, sub]) => `<button class="gtile${v === "interactions" && flagged ? " warn" : ""}" type="button" data-view="${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${GL_ICON[ic]}</svg><b>${esc(t)}</b><span>${esc(sub)}</span></button>`).join("")}</nav>`;
 }
@@ -1753,6 +1816,108 @@ function renderPharm() {
     ${me ? "" : `<p class="hint">Grades are a draft for clinician review. Sources include NIH ODS, NCCIH, LiverTox, ASA and primary trials. Rakel's Integrative Medicine and the other uploaded textbooks are not yet readable here, so nothing is quoted from them.</p>`}</section></div>
     ${list.length ? list.map(pharmCard).join("") : `<div class="empty">No monograph for "${esc(pharmQuery)}" yet. Ask Wholewell AI, and check it in the Safety check tab.</div>`}` + renderSourcesList();
 }
+
+/* ---------- Today: daily habits (nutrition, movement, music, presence, thoughts, self-connection) ---------- */
+Object.assign(SRC, {
+  pag: { t: "U.S. Department of Health and Human Services. Physical Activity Guidelines for Americans, 2nd edition. 2018 (150 minutes a week of moderate activity plus muscle strengthening twice a week)." },
+  who_diet: { t: "World Health Organization. Healthy diet fact sheet (at least 400 g of fruit and vegetables a day; limit free sugars and salt).", u: "https://www.who.int/news-room/fact-sheets/detail/healthy-diet" },
+  beck: { t: "Beck JS. Cognitive Behavior Therapy: Basics and Beyond. 3rd ed. Guilford Press; 2020 (identifying and evaluating automatic thoughts)." }
+});
+let HABITS = {};
+try { HABITS = JSON.parse(localStorage.getItem("wholewell-habits") || "{}") || {}; } catch (e) {}
+function persistHabits() { try { const keys = Object.keys(HABITS).sort().slice(-60); const o = {}; for (const k of keys) o[k] = HABITS[k]; HABITS = o; localStorage.setItem("wholewell-habits", JSON.stringify(o)); } catch (e) {} }
+function hToday() { return (HABITS[dayKey()] ||= { veg: 0, water: 0, plate: {}, move: 0, music: false, present: false, thought: "", reframe: "", intent: "", grateful: "" }); }
+const PLATE = [["whole", "Whole grains or beans"], ["protein", "A protein at each meal"], ["nouhp", "Skipped sugary drinks"], ["home", "Cooked or ate a home meal"]];
+const MOVE5 = ["10 sit-to-stands from a chair", "10 wall push-ups", "20 calf raises holding the counter", "30 seconds marching on the spot", "Gentle neck and shoulder rolls"];
+const THOUGHTS = [
+  ["All-or-nothing", "\"I missed my walk, so the whole week is ruined.\"", "One missed day is one day. What's one small thing I can still do today?"],
+  ["Catastrophizing", "\"This headache must be something terrible.\"", "What's the most likely explanation? Do I have any warning signs? If not, what would I tell a friend?"],
+  ["Mind reading", "\"My doctor thinks I'm complaining.\"", "What do I actually know? Could I ask directly instead of guessing?"],
+  ["Should statements", "\"I should be able to handle this alone.\"", "Swap 'should' for 'it would help if'. Who could support me with this?"],
+  ["Labeling", "\"I'm lazy.\"", "Describe the behavior, not the person: 'I've been tired and rested more this week.'"],
+  ["Discounting the positive", "\"Sleeping better is just luck.\"", "What did I do that helped? Give yourself credit for it."],
+  ["Fortune telling", "\"Nothing will ever help my pain.\"", "What has helped even a little before? What's one thing worth trying for two weeks?"]
+];
+const MUSIC = { calm: { n: "Calm", bpm: 60, chords: [[220, 277.18, 329.63], [196, 246.94, 293.66], [174.61, 220, 261.63], [196, 246.94, 293.66]] }, focus: { n: "Focus", bpm: 72, chords: [[261.63, 329.63, 392], [293.66, 349.23, 440], [246.94, 311.13, 369.99], [261.63, 329.63, 392]] }, sleep: { n: "Wind down", bpm: 48, chords: [[146.83, 220, 293.66], [130.81, 196, 261.63], [123.47, 185, 246.94], [130.81, 196, 261.63]] } };
+const SOUND = { ctx: null, gain: null, timer: null, kind: "", ends: 0 };
+function stopMusic() { clearInterval(SOUND.timer); SOUND.timer = null; if (SOUND.gain && SOUND.ctx) { const t = SOUND.ctx.currentTime; SOUND.gain.gain.cancelScheduledValues(t); SOUND.gain.gain.setTargetAtTime(0, t, 0.6); } SOUND.kind = ""; }
+function playMusic(kind) {
+  if (SOUND.kind === kind) { stopMusic(); render(); return; }
+  stopMusic();
+  try {
+    SOUND.ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+    SOUND.ctx.resume?.();
+    const ctx = SOUND.ctx, M = MUSIC[kind], bar = 60 / M.bpm * 4;
+    SOUND.gain = ctx.createGain(); SOUND.gain.gain.value = 0; SOUND.gain.connect(ctx.destination);
+    SOUND.gain.gain.setTargetAtTime(0.16, ctx.currentTime, 1.2);
+    let i = 0; const out = SOUND.gain;
+    const play = () => {
+      const t = ctx.currentTime, ch = M.chords[i++ % M.chords.length];
+      for (const f of ch) for (const det of [-3, 3]) {
+        const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = f; o.detune.value = det;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.12, t + bar * 0.35); g.gain.linearRampToValueAtTime(0, t + bar * 1.15);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + bar * 1.2);
+      }
+      if (Date.now() > SOUND.ends) { stopMusic(); hToday().music = true; persistHabits(); if (view === "today") render(); toast("Music session done"); }
+    };
+    SOUND.kind = kind; SOUND.ends = Date.now() + 10 * 60e3; play(); SOUND.timer = setInterval(play, bar * 1000);
+  } catch (e) { toast("Sound isn't available in this browser"); }
+  render();
+}
+const BREATH = { on: false, t0: 0, raf: 0 };
+function breathe() {
+  if (BREATH.on) { BREATH.on = false; cancelAnimationFrame(BREATH.raf); render(); return; }
+  BREATH.on = true; BREATH.t0 = performance.now(); render();
+  const tick = (now) => {
+    if (!BREATH.on) return;
+    const el = document.getElementById("breathDot"), lab = document.getElementById("breathLab"), s = (now - BREATH.t0) / 1000;
+    if (s >= 60) { BREATH.on = false; hToday().present = true; persistHabits(); toast("One mindful minute. Well done."); render(); return; }
+    const c = s % 10, inhale = c < 4, k = inhale ? c / 4 : 1 - (c - 4) / 6;
+    if (el) el.style.transform = `scale(${0.55 + 0.45 * k})`;
+    if (lab) lab.textContent = (inhale ? "Breathe in" : "Breathe out") + " · " + Math.ceil(60 - s) + "s";
+    BREATH.raf = requestAnimationFrame(tick);
+  };
+  BREATH.raf = requestAnimationFrame(tick);
+}
+function habitScore(h) { return [h.veg >= 5, h.water >= 6, Object.values(h.plate || {}).filter(Boolean).length >= 3, h.move >= 20, h.music, h.present, !!(h.reframe || h.thought), !!(h.intent || h.grateful)].filter(Boolean).length; }
+function habitWeek() { const out = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const h = HABITS[dayKey(d)]; out.push([d, h ? habitScore(h) : 0]); } return out; }
+function ring(n, of) { const p = Math.min(1, n / of), r = 26, c = 2 * Math.PI * r; return `<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="rbg"/><circle cx="32" cy="32" r="${r}" class="rfg" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}"/></svg>`; }
+function renderToday() {
+  const me = mode === "me", h = hToday(), sc = habitScore(h), wk = habitWeek();
+  const tday = Math.floor(Date.now() / 864e5), th = THOUGHTS[tday % THOUGHTS.length];
+  const counter = (k, n, max, unit) => `<div class="counter"><button class="btn small" type="button" data-hab="${k}:-1" aria-label="Less">−</button><b>${n}</b><span>${unit}</span><button class="btn small" type="button" data-hab="${k}:1" aria-label="More">+</button></div><div class="dots">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div>`;
+  let html = urgentBox() + `<div class="cond todayhead"><section class="tdh"><div class="tdring">${ring(sc, 8)}<b>${sc}<small>/8</small></b></div><div><h2>${me ? "Your day" : "Daily habits (patient view)"}</h2><p class="hint" style="margin:2px 0 6px">Small daily habits for body and mind. Saved only on this device.</p>
+    <div class="week">${wk.map(([d, n]) => `<span title="${esc(d.toLocaleDateString())}: ${n}/8"><i style="--h:${Math.round(n / 8 * 100)}%"></i><em>${"SMTWTFS"[d.getDay()]}</em></span>`).join("")}</div></div></section>
+    ${aiBtn("Look at my daily habits this week, my check-ins and my profile. Give me 3 small, specific things to focus on tomorrow, one for food, one for movement, one for mind.", "Plan tomorrow with AI")}</div>
+  <div class="habits">
+  <div class="cond habit"><header><h2>Nourish</h2><span class="sub">Food as everyday medicine ${cite("who_diet")}</span></header><section>
+    <p class="hl">Vegetables and fruit</p>${counter("veg", h.veg, 8, "servings (aim 5+)")}
+    <p class="hl">Water</p>${counter("water", h.water, 8, "glasses")}
+    <div class="checks">${PLATE.map(([k, l]) => `<label><input type="checkbox" data-plate="${k}" ${h.plate?.[k] ? "checked" : ""}> ${l}</label>`).join("")}</div>
+    <p class="hint">Half your plate vegetables, a quarter whole grains, a quarter protein. ${cite("katz")}</p></section></div>
+  <div class="cond habit"><header><h2>Move</h2><span class="sub">150 minutes a week adds up ${cite("pag")}</span></header><section>
+    <div class="seg">${[0, 10, 20, 30, 45, 60].map((m) => `<button type="button" class="${h.move === m ? "on" : ""}" data-move="${m}">${m === 60 ? "60+" : m}</button>`).join("")}</div><p class="hint">Minutes of activity today</p>
+    <details class="mini"><summary><b>5-minute home routine</b></summary><ol>${MOVE5.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><p class="hint">Stop if you feel chest pain, faintness or unusual breathlessness. ${cite("mayo_well")}</p></details></section></div>
+  <div class="cond habit"><header><h2>Music</h2><span class="sub">Ten minutes to settle ${cite("mayo_mb")}</span></header><section>
+    <div class="seg">${Object.entries(MUSIC).map(([k, m]) => `<button type="button" class="${SOUND.kind === k ? "on" : ""}" data-music="${k}">${SOUND.kind === k ? "■ " : "▶ "}${m.n}</button>`).join("")}</div>
+    <p class="hint">${SOUND.kind ? "Playing soft chords at a slow tempo. Tap again to stop." : h.music ? "Done today. Listening to music you love counts too." : "Gentle generated chords, or put on music you love. Slow, familiar music calms best."}</p></section></div>
+  <div class="cond habit"><header><h2>Be present</h2><span class="sub">One mindful minute ${cite("n_mind")}</span></header><section class="breath">
+    <button type="button" class="breathbtn" id="breathGo" aria-label="${BREATH.on ? "Stop" : "Start one minute of breathing"}"><span id="breathDot"></span></button>
+    <p id="breathLab" class="hint">${BREATH.on ? "Breathe in" : h.present ? "Done today. Notice how you feel." : "Tap the circle: in for 4, out for 6, for one minute."}</p>
+    <p class="hint">Then name 3 things you can see, 2 you can hear and 1 you can feel.</p></section></div>
+  <div class="cond habit"><header><h2>Shift a thought</h2><span class="sub">Catch it, check it, change it ${cite("beck")}</span></header><section>
+    <p class="hl">Today's thinking trap: ${esc(th[0])}</p><p class="hint">${esc(th[1])} Try: ${esc(th[2])}</p>
+    <label class="fl">A thought that's bothering me<textarea data-hfield="thought" rows="2" placeholder="Write it as it sounds in your head">${esc(h.thought)}</textarea></label>
+    <label class="fl">A kinder, more balanced version<textarea data-hfield="reframe" rows="2" placeholder="What would you say to a good friend?">${esc(h.reframe)}</textarea></label>
+    ${h.thought ? aiBtn("Help me reframe this thought kindly and realistically, using CBT steps (no diagnosis): " + h.thought, "Help me reframe") : ""}</section></div>
+  <div class="cond habit"><header><h2>Show up for yourself</h2><span class="sub">Intention and gratitude</span></header><section>
+    <label class="fl">One thing I'll do for myself today<input data-hfield="intent" value="${esc(h.intent)}" placeholder="e.g. a walk after lunch"></label>
+    <label class="fl">One thing I'm grateful for<input data-hfield="grateful" value="${esc(h.grateful)}" placeholder="Small things count"></label>
+    <p class="hint">If low mood lasts most days for two weeks, talk to your doctor. In a crisis in the US, call or text 988.</p></section></div>
+  </div>`;
+  return html + renderSourcesList();
+}
+function habitsSummary() { return Object.entries(HABITS).sort().slice(-7).map(([d, h]) => ({ date: d, veg: h.veg, water: h.water, move_min: h.move, music: h.music, mindful: h.present, reframed: !!h.reframe, intention: h.intent || undefined, score: habitScore(h) })); }
 
 /* ---------- Interaction engine ---------- */
 function medClasses() {
@@ -2229,10 +2394,10 @@ async function ask(q) {
 }
 
 const LABELS = {
-  me: { case: "Tell us about you", analyze: "Show my options", cond: "What you want help with", meds: "Your medicines (brand or generic)", supps: "Supplements, herbs and teas", tabs: ["Options", "Safety check", "About", "Me", "Resources", "Learn", "Community", "Symptoms", "Herbs"], s2: "My dad on warfarin",
+  me: { case: "Tell us about you", analyze: "Show my options", cond: "What you want help with", meds: "Your medicines (brand or generic)", supps: "Supplements, herbs and teas", tabs: ["Options", "Safety check", "About", "Me", "Resources", "Learn", "Community", "Symptoms", "Herbs", "Today"], s2: "My dad on warfarin",
     placeholder: "Describe what's going on in your own words: health problems, the medicines you take, and any supplements, herbs or teas you use or are thinking about.",
     notice: "<details><summary><strong>For learning, not a diagnosis.</strong> Check with your doctor or pharmacist before changing anything.<span class=\"more\">More</span></summary><p>Wholewell gives general information from public health sources and integrative medicine books. It can miss interactions and doesn't know your full health picture. In an emergency, call your local emergency number.</p></details>" },
-  clin: { case: "Patient case", analyze: "Build plan", cond: "Conditions", meds: "Medications", supps: "Supplements taken or considered", tabs: ["Plan", "Interactions", "Sources", "Patient", "Library", "Education", "Community", "Signs", "Pharmacology"], s2: "Older adult on warfarin",
+  clin: { case: "Patient case", analyze: "Build plan", cond: "Conditions", meds: "Medications", supps: "Supplements taken or considered", tabs: ["Plan", "Interactions", "Sources", "Patient", "Library", "Education", "Community", "Signs", "Pharmacology", "Habits"], s2: "Older adult on warfarin",
     placeholder: "Describe the patient: conditions, medications, supplements.",
     notice: "<details><summary><strong>Preview, not for clinical use.</strong> Grades are a draft for clinician review.<span class=\"more\">More</span></summary><p>Plans and interaction flags come from public sources cited inline (NIH NCCIH, NIH Office of Dietary Supplements, FDA, and specialty-society guidelines), not from copyrighted textbooks. A missing flag does not mean a combination is safe.</p></details>" }
 };
@@ -2240,7 +2405,7 @@ function applyLabels() {
   const L = LABELS[mode];
   $("#lblCase").textContent = L.case; $("#analyze").textContent = L.analyze; $("#lblCond").textContent = L.cond;
   $("#lblMeds").textContent = L.meds; $("#lblSupps").textContent = L.supps; $("#s2btn").textContent = L.s2;
-  $("#tab-plan").textContent = L.tabs[0]; $("#tabIxLabel").textContent = L.tabs[1]; $("#tab-method").textContent = L.tabs[2]; $("#tab-profile").textContent = L.tabs[3]; $("#tab-library").textContent = L.tabs[4]; $("#tab-learn").textContent = L.tabs[5]; $("#tab-community").textContent = L.tabs[6]; $("#tab-symptoms").textContent = L.tabs[7]; $("#tab-pharm").textContent = L.tabs[8]; $("#modeCard").innerHTML = modeCardHtml();
+  $("#tab-plan").textContent = L.tabs[0]; $("#tabIxLabel").textContent = L.tabs[1]; $("#tab-method").textContent = L.tabs[2]; $("#tab-profile").textContent = L.tabs[3]; $("#tab-library").textContent = L.tabs[4]; $("#tab-learn").textContent = L.tabs[5]; $("#tab-community").textContent = L.tabs[6]; $("#tab-symptoms").textContent = L.tabs[7]; $("#tab-pharm").textContent = L.tabs[8]; $("#tab-today").textContent = L.tabs[9]; $("#modeCard").innerHTML = modeCardHtml();
   $("#caseText").placeholder = L.placeholder; $("#notice").innerHTML = L.notice;
   for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
   { const lk = document.getElementById("clinLock"); if (lk) lk.hidden = clinUnlocked; }
@@ -2274,6 +2439,7 @@ function render() {
   if (view === "community") { $("#view").innerHTML = renderCommunity(); return; }
   if (view === "symptoms") { $("#view").innerHTML = renderSymptoms(); return; }
   if (view === "pharm") { $("#view").innerHTML = renderPharm(); return; }
+  if (view === "today") { $("#view").innerHTML = renderToday(); return; }
   const triage = view === "plan" && (state.urgent.length || (state.symptoms || []).length);
   $("#view").innerHTML = (view === "plan" && !triage ? glanceCard() + dailyCard() + dueBar() + profileFlagsCard() : "") + (view === "plan" ? (me ? renderPlanMe() : renderPlan()) + (triage ? glanceCard() + dailyCard() + dueBar() + profileFlagsCard() : "") : view === "interactions" ? (me ? renderInteractionsMe() : renderInteractions()) : (me ? renderMethodMe() : renderMethod()));
 }
@@ -2615,7 +2781,7 @@ function profileSummary() {
   return { profile: { age_band: P.age, sex: P.sex, pregnant: P.pregnant, breastfeeding: P.breastfeeding, kidney_disease: P.kidney, liver_disease: P.liver, surgery_planned: P.surgery, bleeding_risk: P.bleeding, allergies: P.allergies, goals: P.goals, diet: P.diet, activity: P.activity, sleep_hours: P.sleepHrs, stress_level: P.stress },
     region: regionSummary(), patient_story: { what_matters: P.matters, beliefs_and_traditions: P.beliefs, support: P.support, barriers: P.barriers }, clinic_protocol_notes: mode === "clin" && CLINIC.notes.trim() ? CLINIC.notes.slice(0, 2000) : undefined,
     profile_flags: profileFlags().map((f) => ({ severity: f.sev, supplements: f.names, note: f.text, source: f.src })),
-    recent_checkins: CHECKINS.slice(-6), self_checks: (() => { try { return SELFCHECKS.slice(-4); } catch (e) { return []; } })(), last_recommendation: RECS.at(-1)?.text?.slice(0, 600), symptoms_in_entry: (state.symptoms || []).map((id) => SYMPTOMS.find((x) => x.id === id)?.name) };
+    recent_checkins: CHECKINS.slice(-6), self_checks: (() => { try { return SELFCHECKS.slice(-4); } catch (e) { return []; } })(), last_recommendation: RECS.at(-1)?.text?.slice(0, 600), daily_habits: habitsSummary(), symptoms_in_entry: (state.symptoms || []).map((id) => SYMPTOMS.find((x) => x.id === id)?.name) };
 }
 function profileFlagsCard() {
   const f = profileFlags(); if (!f.length) return "";
@@ -2993,7 +3159,7 @@ function submitPost() {
 document.getElementById("gateForm").addEventListener("submit", (e) => { e.preventDefault(); tryUnlock(); });
 function setView(v) {
   const prev = view;
-  view = ["plan", "symptoms", "pharm", "interactions", "ask", "profile", "learn", "community", "library", "method"].includes(v) ? v : "plan";
+  view = ["plan", "today", "symptoms", "pharm", "interactions", "ask", "profile", "learn", "community", "library", "method"].includes(v) ? v : "plan";
   const tabs = document.querySelector(".tabs");
   // Keep the page steady: if the tab bar is stuck at the top, start the new tab right under it instead of jumping.
   const stuckTop = tabs ? tabs.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(tabs).top) || 0) : 0;
@@ -3049,6 +3215,10 @@ document.addEventListener("click", (e) => {
   else if (t.dataset.sample) { const txt = (mode === "me" ? SAMPLES_ME : SAMPLES)[+t.dataset.sample]; $("#caseText").value = txt; parseCase(txt); render(); }
   else if (t.dataset.sym) { const sy = SYMPTOMS.find((x) => x.id === t.dataset.sym); symQuery = symQuery === sy.name ? "" : sy.name; render(); }
   else if (t.dataset.pharm) { pharmOpen = pharmOpen === t.dataset.pharm ? "" : t.dataset.pharm; pharmQuery = ""; render(); document.querySelector(".pharm[open]")?.scrollIntoView({ block: "nearest" }); }
+  else if (t.dataset.hab) { const [k, d] = t.dataset.hab.split(":"); const h = hToday(); h[k] = Math.max(0, Math.min(8, (h[k] || 0) + +d)); persistHabits(); render(); }
+  else if (t.dataset.move) { const h = hToday(); h.move = +t.dataset.move; persistHabits(); render(); }
+  else if (t.dataset.music) playMusic(t.dataset.music);
+  else if (t.id === "breathGo") breathe();
   else if (t.dataset.askgo) { setView("ask"); ask(t.dataset.askgo); }
   else if (t.id === "caseAiRun") runCaseAi($("#caseText").value);
   else if (t.id === "digestMore") { digestTopic = t.dataset.topic || "all"; loadDigest(true); }
@@ -3075,8 +3245,8 @@ $("#suppForm").addEventListener("submit", (e) => {
   else if (!state.supps.some((s) => s.label.toLowerCase() === v.toLowerCase())) state.supps.push({ id: null, label: v });
   $("#suppInput").value = ""; render();
 });
-document.addEventListener("input", (e) => { if (e.target.id === "symSearch" || e.target.id === "pharmSearch") { if (e.target.id === "pharmSearch") pharmQuery = e.target.value; else symQuery = e.target.value; const id = e.target.id; const pos = e.target.selectionStart; render(); const el = document.getElementById(id); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (x) {} } return; } if (e.target.type === "range" && e.target.dataset.out) { const o = document.getElementById(e.target.dataset.out); if (o) o.textContent = e.target.value; } });
-document.addEventListener("change", (e) => { if (e.target.id === "autoRecs") { PROFILE.autoRecs = e.target.checked; persistAll(); } if (e.target.id === "recFreq") { PROFILE.recFreq = e.target.value; persistAll(); } if (e.target.id === "dailyOn") { PROFILE.daily = e.target.checked; persistAll(); } if (e.target.id === "useResearch") AI.useResearch = e.target.checked; if (e.target.id === "aiKind") { AI.settings.kind = e.target.value; if (AI.settings.kind === "ollama") { AI.settings.baseUrl = "http://localhost:11434/v1"; AI.settings.model = AI.settings.model || "llama3.1"; } render(); } });
+document.addEventListener("input", (e) => { if (e.target.dataset?.hfield) { hToday()[e.target.dataset.hfield] = e.target.value.slice(0, 400); persistHabits(); return; } if (e.target.id === "symSearch" || e.target.id === "pharmSearch") { if (e.target.id === "pharmSearch") pharmQuery = e.target.value; else symQuery = e.target.value; const id = e.target.id; const pos = e.target.selectionStart; render(); const el = document.getElementById(id); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (x) {} } return; } if (e.target.type === "range" && e.target.dataset.out) { const o = document.getElementById(e.target.dataset.out); if (o) o.textContent = e.target.value; } });
+document.addEventListener("change", (e) => { if (e.target.dataset?.plate) { const h = hToday(); (h.plate ||= {})[e.target.dataset.plate] = e.target.checked; persistHabits(); render(); return; } if (e.target.id === "autoRecs") { PROFILE.autoRecs = e.target.checked; persistAll(); } if (e.target.id === "recFreq") { PROFILE.recFreq = e.target.value; persistAll(); } if (e.target.id === "dailyOn") { PROFILE.daily = e.target.checked; persistAll(); } if (e.target.id === "useResearch") AI.useResearch = e.target.checked; if (e.target.id === "aiKind") { AI.settings.kind = e.target.value; if (AI.settings.kind === "ollama") { AI.settings.baseUrl = "http://localhost:11434/v1"; AI.settings.model = AI.settings.model || "llama3.1"; } render(); } });
 document.addEventListener("keydown", (e) => { if (e.target.id === "askInput" && e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); const v = e.target.value; e.target.value = ""; ask(v); } });
 function cleanUrl() { if (location.hash) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
 window.addEventListener("hashchange", () => { if (location.hash) { setView(location.hash.slice(1)); cleanUrl(); } });
