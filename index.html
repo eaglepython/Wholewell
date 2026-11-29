@@ -455,6 +455,32 @@ textarea#caseText, .adder input, input[type="text"], input[type="password"], inp
 .form2.story { grid-template-columns: 1fr; }
 @media (min-width: 700px) { .form2.story { grid-template-columns: 1fr 1fr; } }
 .form2.story textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--line); background: var(--sunk); border-radius: 12px; padding: 8px 10px; color: var(--ink); font: inherit; font-weight: 400; resize: vertical; }
+
+dialog.onb { margin: auto; inset: 0; height: fit-content; max-height: calc(100dvh - 24px); overflow: auto; border: 0; border-radius: 24px; background: var(--surface); color: var(--ink); padding: 24px; width: min(480px, calc(100vw - 24px)); box-sizing: border-box; box-shadow: 0 24px 64px rgba(20,40,80,.25); }
+dialog.onb::backdrop { background: rgba(15,30,60,.35); backdrop-filter: blur(3px); }
+dialog.onb h2 { margin: 6px 0 6px; font-size: 1.3rem; }
+dialog.onb p { color: var(--muted); margin: 0 0 14px; }
+.onbdots { display: flex; gap: 6px; } .onbdots i { flex: 1; height: 4px; border-radius: 4px; background: var(--line); } .onbdots i.on { background: var(--accent); }
+.onbform { display: grid; gap: 12px; margin-bottom: 12px; }
+.onbform label { display: grid; gap: 6px; font-weight: 600; font-size: 0.92rem; }
+.onbform input, .onbform select, .onbform textarea { font: inherit; font-weight: 400; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--sunk); color: var(--ink); width: 100%; box-sizing: border-box; }
+.checks.col { flex-direction: column; align-items: flex-start; }
+.onbnote { font-size: 0.85rem; }
+.onbnav { justify-content: space-between; margin-top: 18px; gap: 8px; flex-wrap: wrap; }
+.btn.linkish { border: 0; background: transparent; box-shadow: none; color: var(--muted); padding-left: 0; }
+.cond.today { border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+.daily { display: grid; gap: 10px; }
+@media (min-width: 700px) { .daily { grid-template-columns: repeat(3, 1fr); } }
+.dq { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 600; }
+.dscale { display: flex; gap: 6px; }
+.dscale button { flex: 1; min-height: 40px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.dscale button.on { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 30%, transparent); }
+.tip { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft, var(--sunk)); }
+.tip b { font-size: 0.85rem; color: var(--accent); } .tip p { margin: 4px 0 0; }
+.tip summary { cursor: pointer; }
+
+#onbTitle:focus { outline: none; }
+.dq small { font-weight: 400; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -487,6 +513,7 @@ textarea#caseText, .adder input, input[type="text"], input[type="password"], inp
       </div>
     </form>
   </dialog>
+  <dialog class="onb" id="onb" aria-labelledby="onbTitle"><div id="onbBody"></div></dialog>
 
   <ul class="trust" aria-label="Why you can trust Wholewell">
     <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.3-2.3 6-5.5 7-3.2-1-5.5-3.7-5.5-7v-4z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 8l1.8 1.8L10.8 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Every supplement checked against your medicines</li>
@@ -615,7 +642,7 @@ const SRC = {
   mayo_mb: { t: "Bauer BA, ed. Mayo Clinic Guide to Integrative Medicine. Mayo Clinic Press; 2017: Mind-body techniques (relaxation therapies, meditation, guided imagery, biofeedback, hypnotherapy, music therapy) and the stoplight rating." },
   mayo_well: { t: "Bauer BA, ed. Mayo Clinic Guide to Integrative Medicine. Mayo Clinic Press; 2017: Build your wellness foundation first (exercise, yoga, tai chi, stress, rest, connecting with others)." },
   ackley: { t: "Makic MBF, Martinez-Kratz MR. Ackley and Ladwig's Nursing Diagnosis Handbook: An Evidence-Based Guide to Planning Care. 13th ed. Elsevier; 2022: Section I, the patient's story and person-centered care (QSEN)." },
-  ecc: { t: "Derr P, McEvoy M, Tardiff J. Emergency & Critical Care Pocket Guide, ACLS Version. 8th ed. Jones & Bartlett Learning: Stroke (Cincinnati Prehospital Stroke Scale) and time-critical treatment." },
+  ecc: { t: "Derr P, McEvoy M, Tardiff J. Emergency & Critical Care Pocket Guide, ACLS Version. 8th ed. Jones & Bartlett Learning: Stroke (Cincinnati Prehospital Stroke Scale), hypoglycemia, allergic reactions, poisons and overdoses." },
   katz: { t: "Katz DL, Friedman RSC, Lucan SC. Nutrition in Clinical Practice. 3rd ed. Wolters Kluwer; 2015: ch. 1, carbohydrate metabolism and glycemic index." }
 };
 
@@ -953,6 +980,9 @@ const URGENT = [
   [/can'?t breathe|trouble breathing|struggling to breathe/, "Trouble breathing"],
   [/slurred speech|face (is )?droop|drooping face|droopy face|(weak|numb)(ness)? on one side|one side of (my |his |her )?(face|body)|arm (is )?(drifting|weak|numb)|can'?t (lift|raise) (my |his |her )?arm|can'?t (speak|talk|get words out)|wrong words|sudden (confusion|vision loss|severe headache)/, "Possible stroke signs (face drooping, arm weakness, speech trouble). Note the time they started: stroke treatment works best within hours."],
   [/fainted|fainting|passed out/, "Fainting"],
+  [/(low blood sugar|hypoglyc|sugar (is |was )?(very |really )?low)[^.]{0,60}(confus|shak|sweat|seiz|can'?t (think|swallow))|(confus|shaking|sweaty|sweating)[^.]{0,60}(low blood sugar|sugar (is |was )?(very |really )?low)/, "Possible severe low blood sugar (confusion, shaking, sweating). It can look like a stroke. Call for help if the person is confused or can't swallow safely"],
+  [/anaphyla|(throat|tongue|lips?|face) (is |are |feels? )?(swelling|swollen|closing)|swelling (of|in) (my |the |his |her )?(throat|tongue|lips|face)/, "Possible severe allergic reaction (swelling of the face, lips or throat)"],
+  [/overdose|took too many|swallowed too many|took (a lot|way too much)/, "Possible overdose or poisoning (in the US, Poison Help: 1-800-222-1222)"],
   [/vomiting blood|blood in (my |his |her )?(stool|poop)|black(,)? tarry stool/, "Bleeding from the gut"]
 ];
 const SAMPLES_ME = [
@@ -1563,7 +1593,7 @@ function render() {
   if (view === "library") { $("#view").innerHTML = renderLibrary(); return; }
   if (view === "learn") { $("#view").innerHTML = renderLearn(); return; }
   if (view === "community") { $("#view").innerHTML = renderCommunity(); return; }
-  $("#view").innerHTML = (view === "plan" ? dueBar() + profileFlagsCard() : "") + (view === "plan" ? (me ? renderPlanMe() : renderPlan()) : view === "interactions" ? (me ? renderInteractionsMe() : renderInteractions()) : (me ? renderMethodMe() : renderMethod()));
+  $("#view").innerHTML = (view === "plan" ? dailyCard() + dueBar() + profileFlagsCard() : "") + (view === "plan" ? (me ? renderPlanMe() : renderPlan()) : view === "interactions" ? (me ? renderInteractionsMe() : renderInteractions()) : (me ? renderMethodMe() : renderMethod()));
 }
 
 /* ---------- Plan as text ---------- */
@@ -1672,10 +1702,109 @@ function placeTour(el) {
 }
 window.addEventListener("resize", () => { if (TOUR.i >= 0) { const el = document.querySelector(TOUR.steps[TOUR.i].sel); if (el) placeTour(el); } });
 function maybeAutoTour() {
+  if (mode === "me" && !onbDone() && !profileFilled() && !/[?&](notour|noonboard)/.test(location.search) && !window.__noTour) { setTimeout(openOnboard, 500); return; }
+  if (mode === "me" && !onbDone() && profileFilled()) { try { localStorage.setItem("wholewell-onboarded", "1"); } catch (e) {} }
   let seen = true; try { seen = localStorage.getItem("wholewell-toured-" + mode) === "1"; } catch (e) {}
   if (!seen && !/[?&]notour/.test(location.search) && !window.__noTour) setTimeout(() => { if (TOUR.i < 0) startTour(); }, 700);
 }
 
+
+
+/* ---------- First-visit setup (personal mode) ---------- */
+const ONB = { step: 0, n: 5 };
+function onbDone() { try { return localStorage.getItem("wholewell-onboarded") === "1"; } catch (e) { return true; } }
+function openOnboard() {
+  const d = document.getElementById("onb"); if (!d) return;
+  ONB.step = 0; drawOnb();
+  if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
+}
+function closeOnboard(finished) {
+  const d = document.getElementById("onb");
+  try { localStorage.setItem("wholewell-onboarded", "1"); localStorage.setItem("wholewell-toured-me", "1"); } catch (e) {}
+  if (d?.open) { if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); }
+  persistAll(); render();
+  if (finished === "tour") startTour();
+}
+function onbCollect() {
+  const v = (id) => document.getElementById(id)?.value, c = (id) => document.getElementById(id)?.checked;
+  const P = PROFILE;
+  if (ONB.step === 0) Object.assign(P, { name: (v("obName") ?? P.name).trim().slice(0, 40), age: v("obAge") ?? P.age, sex: v("obSex") ?? P.sex });
+  if (ONB.step === 1) Object.assign(P, { region: v("obRegion") ?? P.region, pregnant: !!c("obPreg"), breastfeeding: !!c("obBf"), kidney: !!c("obKid"), liver: !!c("obLiv"), surgery: !!c("obSurg"), bleeding: !!c("obBleed") });
+  if (ONB.step === 2) P.goals = [...document.querySelectorAll("#onbBody [data-obgoal]")].filter((x) => x.checked).map((x) => x.dataset.obgoal);
+  if (ONB.step === 3) { P.matters = (v("obMatters") || "").slice(0, 400); P.daily = !!c("obDaily"); P.autoRecs = !!c("obAuto"); P.recFreq = P.autoRecs ? "daily" : P.recFreq; }
+  persistAll();
+}
+function drawOnb() {
+  const P = PROFILE, i = ONB.step, guess = guessRegion();
+  const dots = `<div class="onbdots" aria-hidden="true">${Array.from({ length: ONB.n }, (_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div>`;
+  const steps = [
+    `<h2 id="onbTitle" tabindex="-1" autofocus>Welcome to Wholewell</h2><p>A few questions make your options, safety checks and daily tips fit you. It takes about a minute.</p>
+     <div class="onbform"><label>First name (optional)<input id="obName" value="${esc(P.name)}" autocomplete="given-name"></label>
+     <label>Age${sel("obAge", [["", "Choose"], ["<18", "Under 18"], ["18-39", "18 to 39"], ["40-64", "40 to 64"], ["65+", "65 or older"]], P.age)}</label>
+     <label>Sex${sel("obSex", [["", "Choose"], ["female", "Female"], ["male", "Male"], ["other", "Other or prefer not to say"]], P.sex)}</label></div>
+     <p class="onbnote">Saved only on this device. No account or upload.</p>`,
+    `<h2 id="onbTitle">Where you live and your health</h2><p>Rules for supplements, local traditions and emergency numbers differ by place. Some health factors change what's safe.</p>
+     <div class="onbform"><label>Where you live${sel("obRegion", [["", "Choose"]].concat(Object.entries(REGIONS).map(([k, r]) => [k, r.name])), P.region || guess)}</label></div>
+     <div class="checks">${[["obPreg", "pregnant", "Pregnant or trying"], ["obBf", "breastfeeding", "Breastfeeding"], ["obKid", "kidney", "Kidney disease"], ["obLiv", "liver", "Liver disease"], ["obSurg", "surgery", "Surgery in the next month"], ["obBleed", "bleeding", "Bleed or bruise easily"]].map(([id, k, l]) => `<label><input type="checkbox" id="${id}" ${P[k] ? "checked" : ""}> ${esc(l)}</label>`).join("")}</div>`,
+    `<h2 id="onbTitle">What would you like help with?</h2><p>Pick any that matter to you. You can change them later.</p>
+     <div class="checks">${GOALS.map(([k, l]) => `<label><input type="checkbox" data-obgoal="${k}" ${P.goals.includes(k) ? "checked" : ""}> ${esc(l)}</label>`).join("")}</div>`,
+    `<h2 id="onbTitle">Make it about you</h2><p>What matters most to you? It helps suggestions fit your life.</p>
+     <div class="onbform"><label>What matters most (optional)<textarea id="obMatters" rows="2" placeholder="Being able to play with my grandkids">${esc(P.matters || "")}</textarea></label></div>
+     <div class="checks col"><label><input type="checkbox" id="obDaily" ${P.daily !== false ? "checked" : ""}> Show a 10-second daily check-in and a tip of the day</label>
+     <label><input type="checkbox" id="obAuto" ${P.autoRecs ? "checked" : ""}> Refresh my AI recommendations each day I open Wholewell</label></div>`,
+    `<h2 id="onbTitle">${P.name ? "You're all set, " + esc(P.name) : "You're all set"}</h2><p>Next, add your medicines and supplements on the left so Wholewell can check them together. Your daily check-in will be at the top of your options.</p>
+     <p class="onbnote">You can change anything later in the Me tab. This is for learning, not a diagnosis.</p>`
+  ];
+  const last = i === ONB.n - 1;
+  document.getElementById("onbBody").innerHTML = dots + steps[i] + `<div class="row onbnav">
+    ${last ? `<button type="button" class="btn" data-onb="tour">Take the 1-minute tour</button><button type="button" class="btn primary" data-onb="finish">Start</button>`
+      : `<button type="button" class="btn small linkish" data-onb="skip">Skip for now</button><span class="row">${i ? `<button type="button" class="btn" data-onb="back">Back</button>` : ""}<button type="button" class="btn primary" data-onb="next">${i === 0 ? "Let's go" : "Next"}</button></span>`}</div>`;
+}
+function onbNav(a) {
+  if (a === "skip") return closeOnboard();
+  if (a === "finish") return closeOnboard("done");
+  if (a === "tour") return closeOnboard("tour");
+  onbCollect();
+  ONB.step = Math.max(0, Math.min(ONB.n - 1, ONB.step + (a === "back" ? -1 : 1))); drawOnb();
+}
+
+/* ---------- Daily check-in and tip of the day ---------- */
+const TIPS = {
+  sleep: [["Keep the same wake-up time every day, weekends too. It's one of the core habits in CBT-I, the first-choice treatment for insomnia.", "acp"], ["If you can't sleep after about 20 minutes, get up and do something calm in dim light until you feel sleepy.", "acp"], ["Try 5 minutes of slow breathing in bed: about 5 or 6 breaths a minute.", "mayo_mb"]],
+  stress: [["Take a 5-minute breathing break: slow your breathing to about 5 or 6 breaths a minute.", "mayo_mb"], ["Mindfulness programs worked about as well as a common anxiety medicine in one large trial. Even 10 minutes a day is a start.", "hoge"], ["Call or message someone you trust today. Connection lowers stress.", "mayo_well"]],
+  bp: [["Check the salt on one food label today. Lower sodium lowers blood pressure.", "accaha"], ["A brisk 20 to 30 minute walk most days helps lower blood pressure.", "accaha"], ["If you use a salt substitute, check with your doctor first if you take blood-pressure pills that raise potassium.", "potassium"]],
+  sugar: [["A 10 to 15 minute walk after meals helps blunt blood-sugar spikes.", "ada"], ["Swap one refined carb today for beans, lentils or whole grains.", "katz"], ["If you take insulin or a sulfonylurea, ask before adding supplements that lower blood sugar.", "ada"]],
+  gut: [["Soluble fiber such as psyllium, added slowly, helps many people with IBS.", "acg"], ["Keep a 3-day food and symptom note. Patterns help you and your clinician.", "acg"], ["Peppermint oil capsules have evidence for IBS pain. Ask first if you have reflux.", "peppermint"]],
+  energy: [["Get 10 minutes of daylight soon after waking. It helps your body clock and energy.", "mayo_well"], ["Steady sleep and movement do more for energy than most supplements.", "noland"]],
+  weight: [["Fill half your plate with vegetables at one meal today.", "katz"], ["Structured weight-loss programs can even put type 2 diabetes into remission.", "direct"]],
+  move: [["Ten-minute walks count. Three of them make 30 minutes.", "mayo_well"], ["Try a beginner tai chi or yoga video. Both are gentle and help balance.", "mayo_well"]],
+  any: [["Bring all your supplement bottles to your next appointment so your clinician can check them.", "n_tips"], ["\"Natural\" doesn't always mean safe. Some herbs change how medicines work.", "n_safe"], ["Look for a quality seal on supplements, which checks that the label matches the contents.", "wisely"]]
+};
+function dayKey(d = new Date()) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function tipOfDay() {
+  const pool = (PROFILE.goals.length ? PROFILE.goals : ["any"]).flatMap((g) => TIPS[g] || []).concat(TIPS.any);
+  const n = Math.floor(Date.now() / 864e5); return pool[n % pool.length];
+}
+function todayCheckin() { const k = dayKey(); return CHECKINS.find((c) => c.date && dayKey(new Date(c.date)) === k); }
+function dailyCard() {
+  if (mode !== "me" || PROFILE.daily === false || !onbDone()) return "";
+  const h = new Date().getHours(), hi = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  const t = todayCheckin(), [tip, src] = tipOfDay();
+  const scale = (k, lab, lo, hiLab) => `<div class="dq"><span>${lab} <small>(1 ${lo.toLowerCase()}, 5 ${hiLab.toLowerCase()})</small></span><div class="dscale" role="group" aria-label="${esc(lab)}">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="${t && t[k] === n ? "on" : ""}" data-daily="${k}:${n}" aria-pressed="${t && t[k] === n}" title="${n === 1 ? lo : n === 5 ? hiLab : n}">${n}</button>`).join("")}</div></div>`;
+  const rec = RECS.at(-1), recToday = rec && dayKey(new Date(rec.date)) === dayKey();
+  return `<div class="cond today"><header><h2>${hi}${PROFILE.name ? ", " + esc(PROFILE.name) : ""}</h2><span class="sub">${t ? "Checked in today. Tap to change." : "Your 10-second check-in"}</span></header><section>
+    <div class="daily">${scale("sleep", "Last night's sleep", "Poor", "Great")}${scale("stress", "Stress", "Low", "High")}${scale("energy", "Energy", "Low", "High")}</div>
+    <div class="tip"><b>Tip of the day</b><p>${esc(tip)} ${cite(src)}</p></div>
+    ${recToday ? `<details class="tip"><summary><b>Today's AI recommendations</b></summary>${mdLite(rec.text)}</details>` : PROFILE.autoRecs && AI.busy ? `<p class="hint">Preparing today's recommendations…</p>` : ""}
+  </section></div>`;
+}
+function setDaily(k, n) {
+  let t = todayCheckin();
+  if (!t) { t = { date: new Date().toISOString(), sleep: "", stress: "", energy: "", gut: "", sys: "", dia: "", glu: "", note: "", daily: true }; CHECKINS.push(t); }
+  t[k] = n; persistAll();
+  if (["sleep", "stress", "energy"].every((x) => t[x])) toast("Check-in saved. See you tomorrow.");
+  render();
+}
 
 /* ---------- Region layer: local regulators, traditions and evidence ---------- */
 const REGIONS = {
@@ -1772,7 +1901,7 @@ function regionCard() {
 function regionSummary() { const R = REGIONS[PROFILE.region]; return R ? { region: R.name, regulator: R.reg, product_labels: R.label, local_traditions: R.trad, local_safety_watch: R.watch, evidence_note: R.ev, emergency_numbers: R.emerg } : null; }
 
 /* ---------- Profile, check-ins and recommendations (stored on this device only) ---------- */
-function defaultProfile() { return { name: "", age: "", sex: "", pregnant: false, breastfeeding: false, kidney: false, liver: false, surgery: false, bleeding: false, allergies: "", goals: [], diet: "", activity: "", sleepHrs: "", stress: "", autoRecs: false, region: "", matters: "", beliefs: "", support: "", barriers: "" }; }
+function defaultProfile() { return { name: "", age: "", sex: "", pregnant: false, breastfeeding: false, kidney: false, liver: false, surgery: false, bleeding: false, allergies: "", goals: [], diet: "", activity: "", sleepHrs: "", stress: "", autoRecs: false, recFreq: "weekly", daily: true, region: "", matters: "", beliefs: "", support: "", barriers: "" }; }
 let PROFILE = defaultProfile(), CHECKINS = [], RECS = [];
 try { Object.assign(PROFILE, JSON.parse(localStorage.getItem("wholewell-profile") || "{}")); CHECKINS = JSON.parse(localStorage.getItem("wholewell-checkins") || "[]"); RECS = JSON.parse(localStorage.getItem("wholewell-recs") || "[]"); } catch (e) {}
 function persistAll() { try { localStorage.setItem("wholewell-profile", JSON.stringify(PROFILE)); localStorage.setItem("wholewell-checkins", JSON.stringify(CHECKINS.slice(-52))); localStorage.setItem("wholewell-recs", JSON.stringify(RECS.slice(-20))); } catch (e) {} }
@@ -1854,7 +1983,7 @@ function renderProfile() {
       ${[["pfMatters", "matters", me ? "What matters most to you" : "What matters most to the patient", "Being able to play with my grandkids"], ["pfBeliefs", "beliefs", me ? "Beliefs, faith or traditions that shape your care" : "Cultural, spiritual or traditional practices", "I prefer herbal teas my family uses; I fast during Ramadan"], ["pfSupport", "support", me ? "Who supports you" : "Support system", "My daughter helps with my medicines"], ["pfBarriers", "barriers", me ? "What makes care hard" : "Barriers (cost, time, transport, language)", "Cost of supplements; I work night shifts"]].map(([id, k, l, ph]) => `<label>${esc(l)}<textarea id="${id}" rows="2" placeholder="${esc(ph)}">${esc(P[k] || "")}</textarea></label>`).join("")}
     </div></section>
     <section><h3>${me ? "Your goals" : "Goals of care"}</h3><div class="checks">${GOALS.map(([k, l]) => `<label><input type="checkbox" data-goal="${k}" ${P.goals.includes(k) ? "checked" : ""}> ${esc(l)}</label>`).join("")}</div>
-    <div class="row" style="margin-top:12px"><button type="button" class="btn primary" id="saveProfile">Save profile</button><button type="button" class="btn" id="applyGoals">${me ? "Use my goals in my options" : "Add goals to the case"}</button><button type="button" class="btn small" id="clearProfile">Clear all data</button></div></section></div>`;
+    <div class="row" style="margin-top:12px"><button type="button" class="btn primary" id="saveProfile">Save profile</button><button type="button" class="btn" id="applyGoals">${me ? "Use my goals in my options" : "Add goals to the case"}</button>${me ? `<button type="button" class="btn small" id="redoOnb">Run setup again</button>` : ""}<button type="button" class="btn small" id="clearProfile">Clear all data</button></div></section></div>`;
 
   const filled = profileFilled();
   html += `<div class="cond"><header><h2>${me ? "Your wellness snapshot" : "Lifestyle snapshot"}</h2><span class="sub">Profile ${Math.round((filled / 7) * 100)}% complete</span></header><section><div class="scores">${[["sleep", "Sleep"], ["move", "Movement"], ["food", "Food"], ["stress", "Stress"]].map(([k, l]) => { const [lvl, pct, tip] = scoreOf(k); return `<div class="score"><b>${l}</b><span class="lvl ${lvl}">${{ good: "On track", fair: "Room to improve", low: "Needs attention", na: "Not set" }[lvl]}</span><div class="meter"><i style="width:${pct}%"></i></div><span>${esc(tip)}</span></div>`; }).join("")}</div>
@@ -1878,7 +2007,8 @@ function renderProfile() {
     <p class="hint" style="margin-top:0">${me ? "The AI reviews your profile, check-ins, options and supplement checks, and suggests a few next steps for the week. It runs only when you ask, so it doesn't use AI credits in the background." : "Generates a structured follow-up from the profile, check-in trends and screening results. Runs only on request."}</p>
     ${RECS.length ? `<div class="rec"><span class="when">${esc(new Date(RECS.at(-1).date).toLocaleString())} · ${esc(RECS.at(-1).by || "")}</span>${mdLite(RECS.at(-1).text)}</div>` : ""}
     <div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="runRecs" ${aiUsable() && !AI.busy ? "" : "disabled"}>${AI.busy ? "Working…" : RECS.length ? "Refresh recommendations" : "Get my recommendations"}</button>
-    <label class="hint" style="margin:0;display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="autoRecs" ${P.autoRecs ? "checked" : ""}> Refresh automatically once a week when I open Wholewell</label></div>
+    <label class="hint" style="margin:0;display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="autoRecs" ${P.autoRecs ? "checked" : ""}> Refresh automatically</label>${sel("recFreq", [["daily", "Each day"], ["weekly", "Once a week"]], P.recFreq || "weekly")}
+    <label class="hint" style="margin:0;display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="dailyOn" ${P.daily !== false ? "checked" : ""}> Daily check-in and tip</label></div>
     ${aiUsable() ? "" : `<p class="hint">Set up an AI in the Ask AI tab first.</p>`}
     ${RECS.length > 1 ? `<details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Earlier recommendations (${RECS.length - 1})</summary>${RECS.slice(0, -1).reverse().map((r) => `<div class="rec" style="margin-top:8px"><span class="when">${esc(new Date(r.date).toLocaleDateString())}</span>${mdLite(r.text)}</div>`).join("")}</details>` : ""}
   </section></div>`;
@@ -1909,7 +2039,7 @@ function saveCheckin() {
 }
 function recPrompt() {
   const me = mode === "me";
-  return aiRules() + "\n\nTASK: Write this week's personalized recommendations. Use get_profile, check_interactions and get_condition_guidance if available (their results may already be included above). " +
+  return aiRules() + "\n\nTASK: Write " + (PROFILE.recFreq === "daily" ? "today's" : "this week's") + " personalized recommendations. Use get_profile, check_interactions and get_condition_guidance if available (their results may already be included above). " +
     (me ? "Format: a one-line summary of how they're doing from the check-in trend; then 3 to 5 '-' bullets of specific, doable steps for this week tied to their goals and the vetted options; then one '**Safety**' line naming any flagged supplement; then one 'Ask your doctor' question. Under 180 words. Never suggest starting a supplement that has a flag for them."
         : "Format: **Status** (trend from check-ins), **Plan adjustments** (bullets, guideline-first, graded add-ons), **Safety** (profile and interaction flags with action), **Monitor** (what to track). Under 220 words.");
 }
@@ -1927,13 +2057,13 @@ async function runRecs(auto) {
   AI.busy = true; if (view === "profile") render();
   const ctl = new AbortController(); AI.ctl = ctl;
   try {
-    const text = await aiOnce(recPrompt(), "Please give my recommendations for this week.", ctl.signal);
+    const text = await aiOnce(recPrompt(), PROFILE.recFreq === "daily" ? "Please give my recommendations for today." : "Please give my recommendations for this week.", ctl.signal);
     RECS.push({ date: new Date().toISOString(), text, by: AI.settings.kind === "builtin" ? "Built-in assistant" : AI.settings.model });
     persistAll(); if (!auto) toast("Recommendations updated");
   } catch (e) { toast(ERR_COPY[e?.code] || "Couldn't reach the AI. Try again."); }
   finally { AI.busy = false; AI.ctl = null; render(); }
 }
-function maybeAutoRecs() { if (PROFILE.autoRecs && aiUsable() && daysSince(RECS.at(-1)?.date) >= 7 && profileFilled()) runRecs(true); }
+function maybeAutoRecs() { const gap = PROFILE.recFreq === "daily" ? 1 : 7; const last = RECS.at(-1)?.date; const due = PROFILE.recFreq === "daily" ? !last || dayKey(new Date(last)) !== dayKey() : daysSince(last) >= gap; if (PROFILE.autoRecs && aiUsable() && due && profileFilled()) runRecs(true); }
 
 /* ---------- Trusted resources and curation ---------- */
 const LIBRARY = [
@@ -2188,10 +2318,13 @@ document.addEventListener("click", (e) => {
   else if (t.id === "tourBtn" || t.id === "cardTour") startTour();
   else if (t.id === "cardMin") { cardMin = !cardMin; try { localStorage.setItem("wholewell-cardmin", cardMin ? "1" : "0"); } catch (e) {} applyLabels(); }
   else if (t.dataset.tour) tourStep(t.dataset.tour);
+  else if (t.dataset.onb) onbNav(t.dataset.onb);
+  else if (t.dataset.daily) { const [k, n] = t.dataset.daily.split(":"); setDaily(k, +n); }
   else if (t.dataset.region) { PROFILE.region = t.dataset.region; persistAll(); toast("Region set to " + REGIONS[t.dataset.region].name); render(); }
+  else if (t.id === "redoOnb") openOnboard();
   else if (t.id === "saveProfile") saveProfileForm();
   else if (t.id === "applyGoals") applyGoals();
-  else if (t.id === "clearProfile") { PROFILE = defaultProfile(); CHECKINS = []; RECS = []; persistAll(); toast("Profile cleared from this device"); render(); }
+  else if (t.id === "clearProfile") { try { localStorage.removeItem("wholewell-onboarded"); } catch (e) {} PROFILE = defaultProfile(); CHECKINS = []; RECS = []; persistAll(); toast("Profile cleared from this device"); render(); }
   else if (t.id === "saveCheckin") saveCheckin();
   else if (t.id === "runRecs") runRecs();
   else if (t.id === "findResearch") findResearchForProfile();
@@ -2238,7 +2371,7 @@ $("#suppForm").addEventListener("submit", (e) => {
   $("#suppInput").value = ""; render();
 });
 document.addEventListener("input", (e) => { if (e.target.type === "range" && e.target.dataset.out) { const o = document.getElementById(e.target.dataset.out); if (o) o.textContent = e.target.value; } });
-document.addEventListener("change", (e) => { if (e.target.id === "autoRecs") { PROFILE.autoRecs = e.target.checked; persistAll(); } if (e.target.id === "useResearch") AI.useResearch = e.target.checked; if (e.target.id === "aiKind") { AI.settings.kind = e.target.value; if (AI.settings.kind === "ollama") { AI.settings.baseUrl = "http://localhost:11434/v1"; AI.settings.model = AI.settings.model || "llama3.1"; } render(); } });
+document.addEventListener("change", (e) => { if (e.target.id === "autoRecs") { PROFILE.autoRecs = e.target.checked; persistAll(); } if (e.target.id === "recFreq") { PROFILE.recFreq = e.target.value; persistAll(); } if (e.target.id === "dailyOn") { PROFILE.daily = e.target.checked; persistAll(); } if (e.target.id === "useResearch") AI.useResearch = e.target.checked; if (e.target.id === "aiKind") { AI.settings.kind = e.target.value; if (AI.settings.kind === "ollama") { AI.settings.baseUrl = "http://localhost:11434/v1"; AI.settings.model = AI.settings.model || "llama3.1"; } render(); } });
 document.addEventListener("keydown", (e) => { if (e.target.id === "askInput" && e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); const v = e.target.value; e.target.value = ""; ask(v); } });
 function cleanUrl() { if (location.hash) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
 window.addEventListener("hashchange", () => { if (location.hash) { setView(location.hash.slice(1)); cleanUrl(); } });
