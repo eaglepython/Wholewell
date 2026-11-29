@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1d6b59">
+<meta name="theme-color" content="#2f6fde">
 <meta name="description" content="Wholewell: integrative health guide with a herb and supplement interaction checker, self-checks, lessons, weekly check-ins, AI recommendations and an evidence-labeled community. Preview, not for clinical use.">
 <title>Wholewell</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -328,6 +328,96 @@ body { background: radial-gradient(1200px 400px at 10% -10%, var(--accent-soft),
 .tour-block { position: fixed; inset: 0; z-index: 39; }
 @media (max-width: 600px) { .modecard ol { font-size: 0.84rem; } .topright { width: 100%; justify-content: space-between; } }
 @media (prefers-reduced-motion: no-preference) { .finding, .cond { animation: rise .25s ease-out both; } @keyframes rise { from { transform: translateY(4px); } to { transform: none; } } }
+
+/* ===== v0.7 calm layer: more air, fewer boxes, quieter colour ===== */
+:root { --bg: #f6f8f7; --surface: #ffffff; --sunk: #f0f4f2; --line: #e3e9e6; --muted: #61716b; --r: 14px; --shadow: none; --grad: linear-gradient(135deg, #1d6b59, #2f8f7a); }
+:root[data-theme="dark"] { --bg: #0a0e13; --surface: #10161d; --sunk: #141c24; --line: #1f2a33; --ink: #e6eef0; --muted: #8a9aa3; --accent: #5ccfb0; --accent-soft: #12302a; --accent-ink: #04140f; --shadow: none; --grad: linear-gradient(135deg, #2f8f7a, #5ccfb0); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0a0e13; --surface: #10161d; --sunk: #141c24; --line: #1f2a33; --ink: #e6eef0; --muted: #8a9aa3; --accent: #5ccfb0; --accent-soft: #12302a; --accent-ink: #04140f; --shadow: none; --grad: linear-gradient(135deg, #2f8f7a, #5ccfb0); } }
+body { background: var(--bg); font-size: 16px; line-height: 1.6; }
+.wrap { position: relative; z-index: 1; max-width: 1180px; padding-block: 28px 64px; }
+header.top { align-items: center; gap: 12px 20px; }
+.tagline { font-size: 0.85rem; }
+.tag { display: none; }
+.notice { margin-top: 20px; background: transparent; border: 0; border-left: 3px solid var(--warn-line); border-radius: 0; padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.9rem; }
+.notice details > summary { cursor: pointer; list-style: none; }
+.notice details > summary::-webkit-details-marker { display: none; }
+.notice details > summary .more { color: var(--accent); font-weight: 600; margin-left: 4px; }
+.notice details[open] > summary .more { display: none; }
+.notice details p { margin: 8px 0 0; }
+.notice strong { color: var(--ink); }
+.grid { gap: 32px; margin-top: 28px; }
+@media (min-width: 881px) { .grid { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); } }
+.panel { background: transparent; border: 0; padding: 0; box-shadow: none; }
+.case { gap: 24px; }
+.label { font-family: var(--font-body); text-transform: none; letter-spacing: 0; font-size: 0.92rem; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+textarea#caseText { background: var(--surface); border-color: var(--line); border-radius: 12px; padding: 14px 16px; min-height: 140px; }
+.adder input { background: var(--surface); border-radius: 10px; padding: 8px 12px; }
+.chip { background: var(--surface); padding: 4px 6px 4px 12px; }
+.toggle { padding: 6px 14px; }
+.hint { font-size: 0.84rem; }
+.modecard { background: var(--surface); color: var(--ink); border: 1px solid var(--line); padding: 14px 16px; }
+.modecard::after { display: none; }
+.modecard .kicker { color: var(--accent); opacity: 1; }
+.modecard p, .modecard ol { color: var(--muted); }
+.modecard .row button { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.modecard .row button#cardTour { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.modecard.min h2, .modecard.min p, .modecard.min ol { display: none; }
+.modecard.min { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.tabs { gap: 2px; margin-bottom: 24px; border-bottom-color: var(--line); scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { padding: 10px 12px; font-weight: 600; font-size: 0.95rem; }
+#view { gap: 24px; }
+.cond { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: none; }
+.cond > header { padding: 18px 20px 6px; border-bottom: 0; }
+.cond section { padding: 10px 20px 18px; border-bottom: 0; }
+.cond section + section { border-top: 1px solid var(--line); padding-top: 16px; }
+.cond h2 { font-size: 1.12rem; }
+.cond h3 { font-family: var(--font-body); text-transform: none; letter-spacing: 0; font-size: 0.9rem; color: var(--ink); }
+.cond ul { gap: 8px; }
+.summary { gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); box-shadow: none; padding: 14px 16px; }
+.stat b { font-size: 1.5rem; }
+.finding, .post, .composer { box-shadow: none; }
+.post { padding: 18px 20px; gap: 10px; }
+.tries li { padding: 14px 0; }
+.res, .lesson, .score, .exp-card { border-radius: 12px; }
+.duebar { border: 0; }
+.modnote { border: 0; }
+.toast { border-radius: 12px; padding: 10px 16px; }
+@media (max-width: 880px) { .grid { gap: 24px; } .tabs { background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); } }
+@media (max-width: 600px) {
+  .wrap { padding-top: 18px; }
+  .brandtext .tagline { display: none; }
+  .topright { width: auto; }
+  .modeswitch button { padding: 6px 12px; }
+  #tourBtn .lbl { display: none; }
+  .cond > header, .cond section { padding-left: 16px; padding-right: 16px; }
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 6px; gap: 0; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.summary .stat { border: 0; background: transparent; padding: 6px 12px; }
+.summary .stat + .stat { border-left: 1px solid var(--line); border-radius: 0; }
+@media (max-width: 600px) { .summary .stat { padding: 4px 8px; } .summary .stat b { font-size: 1.25rem; } .summary .stat span { font-size: 0.74rem; line-height: 1.3; display: block; } }
+@media (prefers-reduced-motion: no-preference) { .finding, .cond { animation: fade .3s ease-out both; } @keyframes fade { from { opacity: 0; } to { opacity: 1; } } }
+
+/* ===== palette: kind blue, clean white, red for warnings ===== */
+:root { --bg: #ffffff; --surface: #ffffff; --sunk: #f5f8fd; --line: #e4eaf3; --ink: #172033; --muted: #5d6b82;
+  --accent: #2f6fde; --accent-ink: #ffffff; --accent-soft: #ebf2fe;
+  --major: #c62828; --major-bg: #fdeeee; --moderate: #b4580a; --moderate-bg: #fff4e8; --minor: #55637d; --minor-bg: #f1f4f9;
+  --ok: #237a4b; --ok-bg: #eaf6ef; --warn-band: #fdeeee; --warn-ink: #8c1d1d; --warn-line: #e05252;
+  --grad: linear-gradient(135deg, #2f6fde, #5b93f0); }
+:root[data-theme="dark"] { --bg: #0d1420; --surface: #121b2a; --sunk: #172234; --line: #22304a; --ink: #e8eef8; --muted: #93a2bb;
+  --accent: #7aa7ff; --accent-ink: #0b1630; --accent-soft: #1a2a4a; --major: #ff7b7b; --major-bg: #3a1618; --moderate: #f6ad62; --moderate-bg: #352512;
+  --minor: #a9b6cc; --minor-bg: #1b2536; --ok: #6fd39c; --ok-bg: #12301f; --warn-band: #3a1618; --warn-ink: #ffb4b4; --warn-line: #ff7b7b; --grad: linear-gradient(135deg, #3d7cf0, #7aa7ff); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0d1420; --surface: #121b2a; --sunk: #172234; --line: #22304a; --ink: #e8eef8; --muted: #93a2bb;
+  --accent: #7aa7ff; --accent-ink: #0b1630; --accent-soft: #1a2a4a; --major: #ff7b7b; --major-bg: #3a1618; --moderate: #f6ad62; --moderate-bg: #352512;
+  --minor: #a9b6cc; --minor-bg: #1b2536; --ok: #6fd39c; --ok-bg: #12301f; --warn-band: #3a1618; --warn-ink: #ffb4b4; --warn-line: #ff7b7b; --grad: linear-gradient(135deg, #3d7cf0, #7aa7ff); } }
+.notice { border-left-color: var(--warn-line); }
+.urgent { background: var(--major-bg); border: 1px solid var(--major); }
+.redflags h3 { color: var(--major); }
+.cond, .summary, .stat, .post, .res, .lesson { border-color: var(--line); }
+.grade.A { background: var(--ok-bg); color: var(--ok); }
+.grade.B { background: var(--accent-soft); color: var(--accent); }
 </style>
 </head>
 <body>
@@ -343,7 +433,7 @@ body { background: radial-gradient(1200px 400px at 10% -10%, var(--accent-soft),
         <button type="button" data-mode="me" aria-pressed="true">For me</button>
         <button type="button" data-mode="clin" aria-pressed="false">For clinicians<span class="lock" id="clinLock" aria-label="locked">&#128274;</span></button>
       </div>
-      <button type="button" class="btn small iconbtn" id="tourBtn" aria-label="Take the guided tour"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.5-.7 1v.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".9" fill="currentColor"/></svg>Guide</button>
+      <button type="button" class="btn small iconbtn" id="tourBtn" aria-label="Take the guided tour"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.5-.7 1v.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".9" fill="currentColor"/></svg><span class="lbl">Guide</span></button>
       <span class="tag">Preview v0.6 · 5 conditions · 30 supplements</span>
     </div>
   </header>
@@ -400,7 +490,7 @@ body { background: radial-gradient(1200px 400px at 10% -10%, var(--accent-soft),
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="tab-plan" aria-selected="true" data-view="plan">Integrative plan</button>
         <button class="tab" role="tab" id="tab-interactions" aria-selected="false" data-view="interactions"><span id="tabIxLabel">Interaction check</span><span class="count" id="ixCount">0</span></button>
-        <button class="tab" role="tab" id="tab-ask" aria-selected="false" data-view="ask">Ask AI</button>
+        <button class="tab" role="tab" id="tab-ask" aria-selected="false" data-view="ask">Ask</button>
         <button class="tab" role="tab" id="tab-profile" aria-selected="false" data-view="profile">My profile</button>
         <button class="tab" role="tab" id="tab-learn" aria-selected="false" data-view="learn">Learn</button>
         <button class="tab" role="tab" id="tab-community" aria-selected="false" data-view="community">Community</button>
@@ -1356,12 +1446,12 @@ async function ask(q) {
 }
 
 const LABELS = {
-  me: { case: "Tell us about you", analyze: "Show my options", cond: "What you want help with", meds: "Your medicines (brand or generic)", supps: "Supplements, herbs and teas", tabs: ["Your options", "Check my supplements", "About this tool", "My profile", "Trusted resources", "Learn and self-check", "Community"], s2: "My dad on warfarin",
+  me: { case: "Tell us about you", analyze: "Show my options", cond: "What you want help with", meds: "Your medicines (brand or generic)", supps: "Supplements, herbs and teas", tabs: ["Options", "Safety check", "About", "Me", "Resources", "Learn", "Community"], s2: "My dad on warfarin",
     placeholder: "Describe what's going on in your own words: health problems, the medicines you take, and any supplements, herbs or teas you use or are thinking about.",
-    notice: "<strong>For learning, not a diagnosis.</strong> Wholewell gives general information from public health sources and integrative medicine books. It can miss interactions and doesn't know your full health picture. Talk to a doctor or pharmacist before starting, stopping or combining anything. In an emergency, call your local emergency number." },
-  clin: { case: "Patient case", analyze: "Build plan", cond: "Conditions", meds: "Medications", supps: "Supplements taken or considered", tabs: ["Integrative plan", "Interaction check", "Grades and sources", "Patient profile", "Resource library", "Patient education", "Community"], s2: "Older adult on warfarin",
+    notice: "<details><summary><strong>For learning, not a diagnosis.</strong> Check with your doctor or pharmacist before changing anything.<span class=\"more\">More</span></summary><p>Wholewell gives general information from public health sources and integrative medicine books. It can miss interactions and doesn't know your full health picture. In an emergency, call your local emergency number.</p></details>" },
+  clin: { case: "Patient case", analyze: "Build plan", cond: "Conditions", meds: "Medications", supps: "Supplements taken or considered", tabs: ["Plan", "Interactions", "Sources", "Patient", "Library", "Education", "Community"], s2: "Older adult on warfarin",
     placeholder: "Describe the patient: conditions, medications, supplements.",
-    notice: "<strong>Preview, not for clinical use.</strong> Plans and interaction flags come from public sources cited inline (NIH NCCIH, NIH Office of Dietary Supplements, FDA, and specialty-society guidelines), not from copyrighted textbooks. Evidence grades are a draft for clinician review. A missing flag does not mean a combination is safe." }
+    notice: "<details><summary><strong>Preview, not for clinical use.</strong> Grades are a draft for clinician review.<span class=\"more\">More</span></summary><p>Plans and interaction flags come from public sources cited inline (NIH NCCIH, NIH Office of Dietary Supplements, FDA, and specialty-society guidelines), not from copyrighted textbooks. A missing flag does not mean a combination is safe.</p></details>" }
 };
 function applyLabels() {
   const L = LABELS[mode];
@@ -1428,7 +1518,7 @@ function copyText(text, what = "Plan") {
 
 /* ---------- Mode descriptions ---------- */
 let cardMin = false;
-try { cardMin = localStorage.getItem("wholewell-cardmin") === "1"; } catch (e) {}
+try { const v = localStorage.getItem("wholewell-cardmin"); cardMin = v === null ? true : v === "1"; } catch (e) { cardMin = true; }
 const MODE_INFO = {
   me: { kicker: "Personal mode", title: "Your integrative health guide", lead: "Plain-language options for common health goals, with every herb and supplement checked against your medicines.",
     steps: ["Describe what's going on, or pick an example.", "See your options, from what doctors usually recommend to natural add-ons, with how strong the evidence is.", "Check your supplements for interactions.", "Save a profile and do a weekly check-in for personal recommendations."] },
@@ -1438,7 +1528,7 @@ const MODE_INFO = {
 function modeCardHtml() {
   const M = MODE_INFO[mode];
   return `<span class="kicker">${esc(M.kicker)}</span><h2>${esc(M.title)}</h2><p>${esc(M.lead)}</p><ol>${M.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
-    <div class="row"><button type="button" class="btn small" id="cardTour">Take the 1-minute tour</button><button type="button" class="btn small" id="cardMin" aria-expanded="${!cardMin}">${cardMin ? "Show steps" : "Hide steps"}</button></div>`;
+    <div class="row"><button type="button" class="btn small" id="cardTour">Take the 1-minute tour</button><button type="button" class="btn small" id="cardMin" aria-expanded="${!cardMin}">${cardMin ? "How it works" : "Hide"}</button></div>`;
 }
 const _applyLabels = applyLabels;
 applyLabels = function () { _applyLabels(); const mc = $("#modeCard"); if (mc) mc.classList.toggle("min", cardMin); };
@@ -1983,6 +2073,7 @@ parseCase($("#caseText").value);
 setView(location.hash.slice(1));
 maybeAutoTour();
 setTimeout(() => { if (AI.ready) maybeAutoRecs(); else setTimeout(maybeAutoRecs, 1500); }, 1200);
+
 </script>
 
 </body>
