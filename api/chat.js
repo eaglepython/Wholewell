@@ -65,30 +65,55 @@ export default async function handler(req, res) {
 }
 
 // NVIDIA API catalog (OpenAI-compatible, free developer credits). Used only when no Claude key is set.
-const NV_MODELS = [process.env.NVIDIA_MODEL, "meta/llama-3.3-70b-instruct", "meta/llama-3.1-70b-instruct", "meta/llama-3.1-8b-instruct"].filter(Boolean);
+// NVIDIA retires models often, so pick from the live catalog instead of hard-coding one.
+const NV_BASE = "https://integrate.api.nvidia.com/v1";
+const NV_PREFER = [/llama-4-maverick/i, /llama-4-scout/i, /nemotron.*super/i, /llama-3\.\d+-nemotron.*70b/i, /llama-3\.\d+-70b-instruct/i, /qwen.*(72b|235b|instruct)/i, /mistral.*(large|medium|small).*instruct/i, /gpt-oss-120b/i, /instruct/i];
+let nvCatalog = null, nvCatalogAt = 0;
+async function nvModels() {
+  if (nvCatalog && Date.now() - nvCatalogAt < 6 * 3600e3) return nvCatalog;
+  try {
+    const r = await fetch(NV_BASE + "/models", { headers: { Authorization: "Bearer " + process.env.NVIDIA_API_KEY }, signal: AbortSignal.timeout(8000) });
+    const j = await r.json();
+    const ids = (j?.data || []).map((m) => m.id).filter((id) => !/embed|rerank|vision|vlm|guard|safety|reward|retriever|parse|ocr|clip|deplot|kosmos|paligemma|coder|code|math|audio|asr|tts/i.test(id));
+    const ranked = [];
+    for (const re of NV_PREFER) for (const id of ids) if (re.test(id) && !ranked.includes(id)) ranked.push(id);
+    nvCatalog = ranked.slice(0, 4); nvCatalogAt = Date.now();
+  } catch (e) { console.error("nvidia models", String(e?.message || e)); nvCatalog = nvCatalog || []; }
+  return nvCatalog;
+}
 async function nvidia(system, messages, res) {
   let last = { status: 0, detail: "" };
-  for (const model of [...new Set(NV_MODELS)]) {
+  const tried = new Set();
+  const queue = [process.env.NVIDIA_MODEL].filter(Boolean);
+  if (!queue.length) queue.push(...(await nvModels()));
+  for (let i = 0; i < queue.length && tried.size < 4; i++) {
+    const model = queue[i]; if (tried.has(model)) continue; tried.add(model);
     try {
-      const r = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+      const r = await fetch(NV_BASE + "/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: "Bearer " + process.env.NVIDIA_API_KEY },
         body: JSON.stringify({ model, messages: [{ role: "system", content: system }, ...messages], temperature: 0.3, max_tokens: 1024, stream: false }),
-        signal: AbortSignal.timeout(50000),
+        signal: AbortSignal.timeout(45000),
       });
       const raw = await r.text();
       let j = null; try { j = JSON.parse(raw); } catch {}
-      const text = j?.choices?.[0]?.message?.content;
+      const text = String(j?.choices?.[0]?.message?.content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
       if (r.ok && text) return res.status(200).json({ text, model: j.model || model });
       last = { status: r.status, detail: String(j?.detail || j?.error?.message || j?.message || raw).slice(0, 200) };
       console.error("nvidia", model, r.status, last.detail);
       if (r.status === 429) return res.status(429).json({ error: "rate_limited" });
       if (r.status === 401 || r.status === 403) return res.status(503).json({ error: "not_configured", detail: last.detail });
-      if (r.status !== 404 && r.status !== 400 && r.status < 500) break;
+      if ([400, 404, 410, 422].includes(r.status) || r.status >= 500) {
+        nvCatalog = null; // refresh the catalog and try the next model
+        if (i === queue.length - 1) for (const m of await nvModels()) if (!tried.has(m)) queue.push(m);
+        continue;
+      }
+      break;
     } catch (e) {
       last = { status: 0, detail: String(e?.name === "TimeoutError" ? "timed out" : e?.message || e).slice(0, 200) };
       console.error("nvidia", model, last.detail);
     }
   }
+  if (!tried.size) last.detail = "No NVIDIA chat model available for this key.";
   return res.status(502).json({ error: "upstream", status: last.status, detail: last.detail });
 }
