@@ -12,6 +12,10 @@ Wholewell is a single-page web app for integrative health. It turns a short case
 - **Interaction checker.** Covers about 100 medicines (brand and generic names), 30 herbs and supplements, and about 50 interaction rules. Each rule has a severity, a mechanism, an action and a source.
 - **Conditions.** Insomnia, generalized anxiety, high blood pressure, type 2 diabetes and IBS.
 - **Ask AI tab.** Answers questions about the current case using the page's own interaction rules and cited guidance (see "AI setup").
+- **Guided tour and mode descriptions.** A short tour runs on the first visit, with different steps for personal and clinician mode. A description card explains each mode. Replay it any time from **Guide**.
+- **Profile and personalized safety.** Age, pregnancy, breastfeeding, kidney or liver disease, upcoming surgery and bleeding risk add personal flags (sources: NCCIH, NIH ODS, LiverTox, ASA). Goals feed the plan, and a wellness snapshot scores sleep, movement, food and stress.
+- **Weekly check-ins and AI recommendations.** Users log sleep, stress, energy, gut comfort, blood pressure and glucose, and see trends. The AI writes that week's recommendations from the profile, the trends and the safety checks. It runs on request, or weekly on open if the user turns that on.
+- **Trusted resources.** A curated library (NCCIH, NIH ODS, MSK About Herbs, Cochrane, LiverTox, FDA, PubMed and more). It also has a live research feed when a research connector is available.
 - **Responsive.** Works on phones from 360 px wide and on desktops, in light and dark mode.
 
 ## Run it
@@ -41,6 +45,10 @@ Open the **Ask AI** tab and expand **AI settings**. There are three providers.
 | OpenAI-compatible | Any `/v1/chat/completions` server (NVIDIA NIM, vLLM, LM Studio, hosted APIs) | An API key typed here stays in this browser's storage. Do not use a paid key on a public site; put a small backend proxy in front instead. |
 
 With Ollama or an OpenAI-compatible server, the page computes the interaction and guidance results first and puts them in the system prompt, so smaller local models still answer from the checked rules.
+
+## Privacy
+
+In this static version, the profile, check-ins and recommendations are stored only in the browser (`localStorage`). Nothing is uploaded, except the text sent to whichever AI provider the user picks. **Clear all data** in the profile tab removes it.
 
 ## Clinician passcode
 
@@ -78,3 +86,4 @@ This is a soft gate for a static page, not real access control. Anyone can read 
 - Saving and sharing cases
 - More languages
 - Free-text parsing with the AI for messy case notes
+- Backend with curation agents, accounts and scheduled recommendations: see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
