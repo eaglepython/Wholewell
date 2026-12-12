@@ -2162,6 +2162,8 @@ const RESEARCH_SERVER = "FastTrack Connector";
     try { const r = await fetch("/api/chat", { cache: "no-store" }); const j = r.ok ? await r.json() : null; AI.server = !!j?.configured; AI.serverProvider = j?.provider === "nvidia" ? "NVIDIA" : "Claude"; AI.serverDeployed = !!j?.ok; } catch (e) { AI.server = false; }
   }
   if (!AI.sample && AI.settings.kind === "builtin") AI.settings.kind = AI.server ? "server" : "ollama";
+  // A choice saved before Wholewell AI was switched on (or saved by an older version) must not hide the working server.
+  if (AI.server && !AI.sample && AI.settings.kind !== "server" && !AI.settings.pinned) AI.settings.kind = "server";
   if (AI.settings.kind === "server" && !AI.server && !AI.sample) AI.settings.kind = "ollama";
   AI.ready = true;
   if (typeof maybeAutoRecs === "function" && AI.server) setTimeout(maybeAutoRecs, 300);
@@ -2331,6 +2333,7 @@ function aiSettingsHtml() {
 function saveAiSettings() {
   const S = AI.settings;
   S.kind = $("#aiKind")?.value || S.kind;
+  S.pinned = S.kind === "ollama" || S.kind === "openai"; // only a deliberate pick of your own server sticks
   if ($("#aiBase")) S.baseUrl = $("#aiBase").value.trim();
   if ($("#aiModel")) S.model = $("#aiModel").value.trim();
   if ($("#aiKey")) S.apiKey = $("#aiKey").value.trim();
