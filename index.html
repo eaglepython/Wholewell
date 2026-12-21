@@ -204,6 +204,20 @@ table.addons td:first-child { font-weight: 600; width: 22%; }
 .topic { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .topic:hover { border-color: var(--accent); color: var(--accent); }
 .topic[hidden] { display: none; }
+.docform { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; }
+.docform label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+.docform input, .docform select { border: 1px solid var(--line); background: var(--sunk); border-radius: 8px; padding: 8px 10px; color: var(--ink); min-width: 0; width: 100%; font: inherit; }
+.doclist, .dirlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.doc { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--surface); }
+.doc .top { display: flex; flex-direction: column; gap: 2px; }
+.doc .nm { font-weight: 700; }
+.doc p { margin: 6px 0 8px; color: var(--muted); font-size: 0.9rem; }
+.docs ul.doclist, .docs ul.dirlist { padding-left: 0; margin: 0; }
+.docs ul.dirlist { gap: 6px; }
+.docs a.btn { text-decoration: none; }
+.dirlist li a { font-weight: 600; font-size: 0.92rem; text-decoration: none; }
+.dirlist li a:hover { text-decoration: underline; }
+.docs h3 { margin: 0 0 6px; font-size: 1rem; }
 .topics .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .aibadge { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 dialog.gate { margin: auto; inset: 0; height: fit-content; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); padding: 18px; width: min(360px, calc(100vw - 32px)); box-shadow: 0 12px 40px rgba(0,0,0,.25); }
@@ -677,6 +691,7 @@ header.top { padding: 6px 0 14px; }
     <main class="out" id="out">
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="tab-ask" aria-selected="true" data-view="ask">Chat</button>
+        <button class="tab" role="tab" id="tab-doctors" aria-selected="false" data-view="doctors">Find a doctor</button>
         <button class="tab" role="tab" id="tab-plan" aria-selected="false" data-view="plan">Integrative plan</button>
         <button class="tab" role="tab" id="tab-today" aria-selected="false" data-view="today">Today</button>
         <button class="tab" role="tab" id="tab-symptoms" aria-selected="false" data-view="symptoms">Symptoms</button>
@@ -2513,6 +2528,7 @@ function render() {
   if (view === "library") { $("#view").innerHTML = renderLibrary(); return; }
   if (view === "learn") { $("#view").innerHTML = renderLearn(); return; }
   if (view === "community") { $("#view").innerHTML = renderCommunity(); return; }
+  if (view === "doctors") { $("#view").innerHTML = renderDoctors(); return; }
   if (view === "symptoms") { $("#view").innerHTML = renderSymptoms(); return; }
   if (view === "pharm") { $("#view").innerHTML = renderPharm(); return; }
   if (view === "today") { $("#view").innerHTML = renderToday(); return; }
@@ -3232,10 +3248,11 @@ function submitPost() {
 }
 
 /* ---------- Events ---------- */
+document.addEventListener("submit", (e) => { if (e.target.id === "docForm") { e.preventDefault(); searchDoctors(false); } });
 document.getElementById("gateForm").addEventListener("submit", (e) => { e.preventDefault(); tryUnlock(); });
 function setView(v) {
   const prev = view;
-  view = ["plan", "today", "symptoms", "pharm", "interactions", "ask", "profile", "learn", "community", "library", "method"].includes(v) ? v : "ask";
+  view = ["plan", "today", "symptoms", "pharm", "interactions", "ask", "profile", "learn", "community", "library", "method", "doctors"].includes(v) ? v : "ask";
   const tabs = document.querySelector(".tabs");
   // Keep the page steady: if the tab bar is stuck at the top, start the new tab right under it instead of jumping.
   const stuckTop = tabs ? tabs.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(tabs).top) || 0) : 0;
@@ -3285,6 +3302,8 @@ document.addEventListener("click", (e) => {
   else if (t.dataset.ask) ask(t.dataset.ask);
   else if (t.dataset.topic) ask(topicPrompt(t.dataset.topic));
   else if (t.dataset.viewGo) setView(t.dataset.viewGo);
+  else if (t.id === "docMore") searchDoctors(true);
+  else if (t.id === "docSummary") copyText(visitSummary(), "Summary");
   else if (t.dataset.tcat !== undefined) { for (const b of document.querySelectorAll("[data-tcat]")) b.setAttribute("aria-pressed", String(b === t)); filterTopics(); }
   else if (t.id === "sendAsk") { const v = $("#askInput").value; $("#askInput").value = ""; ask(v); }
   else if (t.id === "stopAsk") AI.ctl?.abort();
@@ -3329,6 +3348,74 @@ document.addEventListener("change", (e) => { if (e.target.dataset?.plate) { cons
 document.addEventListener("keydown", (e) => { if (e.target.id === "askInput" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); const v = e.target.value; e.target.value = ""; ask(v); } });
 function cleanUrl() { if (location.hash) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
 window.addEventListener("hashchange", () => { if (location.hash) { setView(location.hash.slice(1)); cleanUrl(); } });
+
+/* ---------- Find a doctor: US clinicians from the public NPI Registry, plus official directories by region ---------- */
+const DOC_SPECS = [["integrative", "Integrative medicine"], ["family", "Family doctor"], ["internal", "Internal medicine"], ["naturopath", "Naturopathic doctor"], ["acupuncture", "Acupuncture"], ["chiropractic", "Chiropractic"], ["nutrition", "Dietitian"], ["mental", "Psychiatrist"], ["psychology", "Psychologist"], ["women", "Women's health (OB-GYN)"], ["children", "Children (pediatrics)"], ["heart", "Heart (cardiology)"], ["diabetes", "Diabetes and hormones (endocrinology)"], ["digestion", "Digestion (gastroenterology)"], ["pain", "Pain medicine"], ["np", "Nurse practitioner"], ["massage", "Massage therapy"]];
+const DOC = { spec: "integrative", zip: "", city: "", state: "", name: "", list: [], more: false, skip: 0, loading: false, err: "", searched: false };
+try { Object.assign(DOC, JSON.parse(localStorage.getItem("wholewell-doc") || "{}"), { list: [], more: false, skip: 0, loading: false, err: "", searched: false }); } catch (e) {}
+const DOC_DIRS = {
+  all: [["Institute for Functional Medicine: find a practitioner", "https://www.ifm.org/find-a-practitioner"], ["A4M: find a provider", "https://www.a4m.com/find-a-doctor.html"]],
+  us: [["NPI Registry (every licensed US clinician)", "https://npiregistry.cms.hhs.gov/search"], ["Medicare: find doctors and clinicians", "https://www.medicare.gov/care-compare/"], ["American Association of Naturopathic Physicians", "https://naturopathic.org/"], ["NCCAOM: board-certified acupuncturists", "https://www.nccaom.org/"]],
+  ca: [["Canadian Medical Association: provincial colleges", "https://www.cma.ca/"], ["Canadian Association of Naturopathic Doctors", "https://www.cand.ca/"]],
+  uk: [["NHS: find a GP", "https://www.nhs.uk/service-search/find-a-gp"], ["GMC medical register", "https://www.gmc-uk.org/registrants"]],
+  au: [["healthdirect: find a health service", "https://www.healthdirect.gov.au/australian-health-services"], ["Ahpra: register of practitioners", "https://www.ahpra.gov.au/registration/registers-of-practitioners.aspx"]],
+  in: [["National Medical Commission: Indian Medical Register", "https://www.nmc.org.in/information-desk/indian-medical-register/"], ["Ministry of AYUSH", "https://ayush.gov.in/"]],
+  eu: [], ea: [], me: [], af: [], la: [], other: []
+};
+const US_STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR GU VI".split(" ");
+function docRegion() { return PROFILE.region || guessRegion() || "other"; }
+function mapsLink(q) { return "https://www.google.com/maps/search/" + encodeURIComponent(q); }
+function visitSummary() {
+  const c = caseSummary(), lines = ["My health summary for my visit (from Wholewell, for discussion)", ""];
+  if (c.conditions.length) lines.push("Health concerns: " + CONDITIONS.filter((x) => state.conditions.has(x.id)).map((x) => x.name).join(", "));
+  lines.push("Medicines: " + (c.medications.join(", ") || "none listed"));
+  lines.push("Supplements, herbs and teas: " + (c.supplements.join(", ") || "none listed"));
+  const f = allFindings().filter((x) => x.sev === "major" || x.sev === "moderate");
+  if (f.length) { lines.push("", "Possible interactions to ask about:"); for (const x of f.slice(0, 8)) lines.push("- " + x.suppName + ((x.meds || []).length ? " with " + x.meds.join(", ") : x.condName ? " with " + x.condName : "") + ": " + x.fx); }
+  lines.push("", "Questions I want to ask:", "- Are my supplements safe with my medicines?", "- Which integrative options make sense for me?");
+  return lines.join("\n");
+}
+function docCard(d) {
+  const addr = [d.address, d.city, d.state + " " + d.zip].filter((x) => x.trim()).join(", ");
+  return `<li class="doc"><div class="top"><span class="nm">${esc(d.name)}${d.credential ? ", " + esc(d.credential) : ""}</span><span class="sub">${esc(d.specialty)}</span></div>
+    <p>${esc(addr)}</p><div class="row">${d.phone ? `<a class="btn small primary" href="tel:${esc(d.phone.replace(/\D/g, ""))}">Call ${esc(d.phone)}</a>` : ""}<a class="btn small" href="${mapsLink(addr)}" target="_blank" rel="noopener">Directions</a><a class="btn small" href="https://npiregistry.cms.hhs.gov/provider-view/${esc(d.npi)}" target="_blank" rel="noopener">License record</a></div></li>`;
+}
+function renderDoctors() {
+  const me = mode === "me", reg = docRegion(), R = REGIONS[reg], isUS = reg === "us";
+  let html = `<div class="cond docs"><header><h2>${me ? "Find a doctor near you" : "Referral finder"}</h2><span class="sub">${R ? "Region: " + esc(R.name) + ` <a href="#" data-go="profile">Change</a>` : ""}</span></header>`;
+  html += `<section><form id="docForm" class="docform" autocomplete="off">
+    <label>Type of care<select id="docSpec">${DOC_SPECS.map(([k, l]) => `<option value="${k}"${DOC.spec === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+    ${isUS ? `<label>ZIP code<input id="docZip" inputmode="numeric" maxlength="5" placeholder="e.g. 60614" value="${esc(DOC.zip)}"></label>
+    <label>or city<input id="docCity" placeholder="City" value="${esc(DOC.city)}"></label>
+    <label>State<select id="docState"><option value="">State</option>${US_STATES.map((s) => `<option${DOC.state === s ? " selected" : ""}>${s}</option>`).join("")}</select></label>
+    <label>Last name (optional)<input id="docName" placeholder="Doctor's last name" value="${esc(DOC.name)}"></label>` : `<label>City or area<input id="docCity" placeholder="Your city" value="${esc(DOC.city)}"></label>`}
+    <div class="row"><button class="btn primary" type="submit">${DOC.loading ? "Searching\u2026" : "Search"}</button></div></form>
+    <p class="hint" style="margin:0">${isUS ? "Licensed clinicians from the US government's public NPI Registry. Your search stays between this page and the registry." : "Opens a map search for this type of care near you. Check each clinician's license with your country's official register below."}</p></section>`;
+  if (isUS && DOC.searched) {
+    html += `<section>${DOC.err ? `<p class="empty">${esc(DOC.err)}</p>` : DOC.list.length ? `<ul class="doclist">${DOC.list.map(docCard).join("")}</ul>${DOC.more ? `<div class="row"><button class="btn small" type="button" id="docMore">${DOC.loading ? "Loading\u2026" : "Show more"}</button></div>` : ""}` : DOC.loading ? `<p class="hint">Searching\u2026</p>` : `<p class="empty">No clinicians found for that search. Try a nearby ZIP code, just the state, or "Family doctor".</p>`}</section>`;
+  }
+  html += `<section><h3>${me ? "Bring your summary to the visit" : "Referral summary"}</h3><p class="hint" style="margin-top:0">${me ? "Copy a short summary of your health concerns, medicines and supplements to share with your doctor." : "Copy the case summary for a referral letter."}</p><div class="row"><button class="btn small" type="button" id="docSummary">Copy summary</button><button class="btn small" type="button" data-view-go="ask">Ask the chat what to ask your doctor</button></div></section>`;
+  const dirs = [...(DOC_DIRS[reg] || []), ...DOC_DIRS.all];
+  html += `<section><h3>Official directories${R ? " for " + esc(R.name) : ""}</h3><ul class="dirlist">${dirs.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}<li><a href="${mapsLink((DOC_SPECS.find((s) => s[0] === DOC.spec) || DOC_SPECS[0])[1] + " near me")}" target="_blank" rel="noopener">Map search: ${esc((DOC_SPECS.find((s) => s[0] === DOC.spec) || DOC_SPECS[0])[1])} near me</a></li></ul>
+    <p class="hint" style="margin:0">Wholewell doesn't endorse or rank clinicians. Check licenses, reviews and insurance before booking. In an emergency, call ${esc(R?.emerg || "your local emergency number")}.</p></section></div>`;
+  return html;
+}
+async function searchDoctors(more) {
+  const v = (id) => (document.getElementById(id)?.value || "").trim();
+  if (!more) Object.assign(DOC, { spec: v("docSpec") || DOC.spec, zip: v("docZip"), city: v("docCity"), state: v("docState"), name: v("docName"), skip: 0, list: [] });
+  try { localStorage.setItem("wholewell-doc", JSON.stringify({ spec: DOC.spec, zip: DOC.zip, city: DOC.city, state: DOC.state })); } catch (e) {}
+  if (docRegion() !== "us") { window.open(mapsLink((DOC_SPECS.find((s) => s[0] === DOC.spec) || DOC_SPECS[0])[1] + (DOC.city ? " in " + DOC.city : " near me")), "_blank", "noopener"); return; }
+  if (!/^\d{3,5}$/.test(DOC.zip) && !DOC.state) { DOC.searched = true; DOC.err = "Enter a ZIP code, or a city and state."; render(); return; }
+  DOC.loading = true; DOC.err = ""; DOC.searched = true; render();
+  try {
+    const q = new URLSearchParams({ specialty: DOC.spec, zip: DOC.zip, city: DOC.city, state: DOC.state, name: DOC.name, skip: String(DOC.skip) });
+    const r = await fetch("/api/doctors?" + q, { signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) DOC.err = j.error === "bad_search" ? "The registry couldn't run that search. Try a ZIP code or a different city spelling." : "The doctor directory isn't reachable right now. Try again in a moment, or use the directories below.";
+    else { const seen = new Set(DOC.list.map((d) => d.npi)); DOC.list.push(...j.doctors.filter((d) => !seen.has(d.npi))); DOC.more = j.more; DOC.skip += 20; }
+  } catch (e) { DOC.err = "The doctor directory isn't reachable right now. Try again in a moment, or use the directories below."; }
+  DOC.loading = false; if (view === "doctors") render();
+}
 
 /* ---------- Boot ---------- */
 $("#medList").innerHTML = Object.keys(DRUGS).sort().map((n) => `<option value="${esc(n)}"></option>`).join("");
