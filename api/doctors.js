@@ -63,9 +63,11 @@ export default async function handler(req, res) {
         city: title(loc.city), state: loc.state || "", zip: String(loc.postal_code || "").slice(0, 5),
         phone: phone(loc.telephone_number),
       };
-    }).filter((d) => d.npi && d.name);
+    }).filter((d) => d.npi && d.name)
+      // The registry also matches mailing addresses: keep only clinicians who practice in the place searched.
+      .filter((d) => (!zip || d.zip.startsWith(zip)) && (!state || d.state === state) && (!city || d.city.toLowerCase() === city.toLowerCase()));
     res.setHeader("Cache-Control", "public, s-maxage=86400, stale-while-revalidate=604800");
-    return res.status(200).json({ ok: true, specialty: SPECIALTIES[specialty], count: doctors.length, more: doctors.length === 20, doctors });
+    return res.status(200).json({ ok: true, specialty: SPECIALTIES[specialty], count: doctors.length, more: (j?.results || []).length === 20, doctors });
   } catch (e) {
     return res.status(502).json({ error: "upstream" });
   }
